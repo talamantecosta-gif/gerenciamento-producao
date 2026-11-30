@@ -476,7 +476,7 @@ window.Sincronizar = (function () {
       const pi = arquivos.find(a => a.pista); if (pi && window.AviOS) AviOS.definirPistas(pi.pista);
       const oa = arquivos.find(a => a.osa); if (oa && window.AviOS) AviOS.definir(oa.osa); else if (av && window.AviOS) AviOS.aoEntrar();
       const ab = arquivos.find(a => a.abast); if (ab) Fertirrigacao.definirAbast(ab.abast);
-      const pp = arquivos.find(a => a.prep); if (pp && window.Preparo) Preparo.definir(pp.prep);
+      const pp = arquivos.find(a => a.prep); if (pp && window.Preparo) Preparo.definir(pp.prep); if (pp && window.AviOS) AviOS.aoEntrar(); // produção aérea do Informativo entra nas OS por pista
       const hb = arquivos.find(a => a.herb); if (hb && window.Pulverizacao) Pulverizacao.definirHerb(hb.herb);
       if ((fert || pz || av || pp || hb || oa || pi) && window.Layout && Layout.animar) Layout.animar(document);
     } catch (e) {

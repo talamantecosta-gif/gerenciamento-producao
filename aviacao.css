@@ -135,3 +135,15 @@ th.n .ao-ord { flex-direction: row-reverse; }
 
 /* atributo hidden vale mesmo em .card / .section (display do componente sobrescrevia) */
 #avOS[hidden], #aoPistasBox[hidden] { display: none !important; }
+
+/* fonte do dado no título (TRAVICAR / Informativo) */
+.av-fonte { font-size: .62em; font-weight: 700; color: var(--muted); letter-spacing: .02em; margin-left: 4px; }
+/* produção por fazenda (Informativo) dentro do cartão das pistas */
+.ao-fz { margin-top: 16px; padding-top: 14px; border-top: 1px solid #F0F2EE; }
+.ao-fz__h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ao-fz__h h4 { margin: 0; font-size: 14px; color: var(--ink); }
+.ao-fz .pz-tab { max-height: 420px; margin-top: 6px; }
+.ao-osl { white-space: normal !important; }
+.ao-osl span { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 7px; border-radius: 999px; background: #F3F5F1; font-size: 11px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ao-osl span em { font-style: normal; font-weight: 600; color: var(--muted); margin-left: 2px; }
+.ao-osl span.mei { background: #E8F0FA; } .ao-osl span.ok { background: var(--ok-bg); color: var(--ok); }

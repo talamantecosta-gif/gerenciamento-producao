@@ -36,6 +36,31 @@ window.AviOS = (function () {
     T.forEach(t => { if (!t.os) return; const L = t.os.split(/\s*,\s*/).filter(x => area[x] != null); if (!L.length) return; const tot = U.sum(L.map(x => area[x])) || L.length; L.forEach(x => voado[x] = (voado[x] || 0) + (t.ha || 0) * (area[x] || 1) / tot); });
     return { ok: true, ritmo, voado, ult };
   }
+  /** Produção aérea do Informativo Operacional (aba PPT: operações "Aplicação Foliar V0", "1ª/2ª/3ª Aplicação Foliar")
+      ligada às OS pela FAZENDA (o Informativo não tem nº de OS). Para cada apontamento da fazenda, a área vai
+      para a OS mais nova dessa fazenda emitida até 7 dias depois do apontamento que ainda tem saldo; se ela
+      encher, o resto passa para a OS anterior. O que sobra depois de encher todas as OS da fazenda = excedente.
+      Apontamentos de antes da 1ª OS da fazenda (−7 dias) não entram. */
+  const INF_OP = /foliar/i;
+  function informativo(L) {
+    const R = ((window.Preparo && Preparo.dados && Preparo.dados.registros) || []).filter(r => INF_OP.test(r.op || '') && r.cod && r.ha > 0);
+    L.forEach(o => { o.inf = 0; o.infUlt = null; });
+    const porFaz = {}; L.forEach(o => { if (o.faz && o.faz !== '—') (porFaz[o.faz] = porFaz[o.faz] || []).push(o); });
+    const F = {};
+    Object.entries(porFaz).forEach(([faz, OS]) => {
+      const lst = OS.filter(o => o.em).sort((a, b) => a.em.localeCompare(b.em) || (+a.os - +b.os)); if (!lst.length) return;
+      const ini = U.addD(lst[0].em, -7), rr = R.filter(r => String(r.cod) === faz && r.d >= ini).sort((a, b) => a.d.localeCompare(b.d));
+      const x = F[faz] = { faz, nome: lst[0].fazNome, prod: 0, aloc: 0, exc: 0, ult: null, ops: {}, sobra: [], rr };
+      rr.forEach(r => {
+        x.prod += r.ha; x.ult = r.d; x.ops[r.op] = (x.ops[r.op] || 0) + r.ha; let q = r.ha;
+        const lim = U.addD(r.d, 7), cand = lst.filter(o => o.em <= lim).reverse();
+        for (const o of cand) { const liv = o.ha - o.inf; if (liv <= 1e-9) continue; const v = Math.min(q, liv); o.inf += v; o.infUlt = r.d; q -= v; if (q <= 1e-9) break; }
+        x.aloc += r.ha - q; x.exc += Math.max(0, q); if (q > 1e-9) x.sobra.push([r.d, q]);
+      });
+    });
+    L.forEach(o => { o.pi = o.ha ? o.inf / o.ha : 0; });
+    return { ok: R.length > 0, F, ult: R.map(r => r.d).sort().pop() || null };
+  }
   function lista() {
     const h = hoje(), T = travicar(), prot = new Set((D.protocolo && D.protocolo.os) || []);
     // talhão (sem o 500, carreador) em mais de uma OS aberta da mesma operação
@@ -57,7 +82,8 @@ window.AviOS = (function () {
       const ha = it.desde ? it.ha : Math.round(it.ha / it.os.length * 100) / 100;
       L.push({ ...hist(x), os: x, op: it.op || '—', opNome: it.opNome || 'Operação não informada', em: it.em, ini: null, fim: null, faz: it.faz || '—', fazNome: it.fazNome, tal: '', ha, est: {}, vari: {}, idade: [], prazo: null, st: 'nd', ...voo(x, ha), prot: prot.has(x), rep: [], pista: p.nome, fora: true });
     })));
-    return { L, T, h };
+    const I = informativo(L);
+    return { L, T, h, I };
   }
 
   /* ---------- OS por pista ---------- */
@@ -71,23 +97,40 @@ window.AviOS = (function () {
       // área da pista = a da planilha de sequência (é o total que a equipe confere); sem pista = área da FO.SA.21
       const pi = nm == null ? null : P.pistas.find(p => p.nome === nm), at = pi ? pi.itens.filter(it => it.ativa !== false) : null, hi = pi ? pi.itens.filter(it => it.ativa === false) : [];
       const Aat = A.filter(o => o.naSeq !== false), Ahi = A.filter(o => o.naSeq === false);
-      const ha = at ? sum(at.map(it => it.ha)) : sum(A.map(o => o.ha)), vo = Math.min(ha, sum(Aat.map(o => Math.min(o.voado, o.ha)))), venc = Aat.filter(o => o.st === 'bad').length, fora = Aat.filter(o => o.fora).length;
+      const ha = sum(Aat.map(o => o.ha)), // área das OS (FO.SA.21 quando a OS está lá; senão a da planilha) — mesma base da tabela por fazenda
+        vo = Math.min(ha, sum(Aat.map(o => Math.min(o.inf, o.ha)))), venc = Aat.filter(o => o.st === 'bad').length, fora = Aat.filter(o => o.fora).length;
       const faz = at ? new Set(at.map(it => it.faz || it.fazNome)).size : new Set(A.map(o => o.faz)).size, nOS = at ? new Set(at.flatMap(it => it.os)).size : A.length;
-      const haH = sum(hi.map(it => it.ha)), voH = sum(Ahi.map(o => Math.min(o.voado, o.ha)));
+      const haH = sum(Ahi.map(o => o.ha)), voH = sum(Ahi.map(o => Math.min(o.inf, o.ha)));
       const ic = nm == null ? 'fa-circle-question' : /drone/i.test(nm) ? 'fa-helicopter' : 'fa-plane-departure', on = S.pista === (nm ?? '__sem');
       return `<button type="button" class="ao-pi${on ? ' is-on' : ''}${nm == null ? ' is-sem' : ''}" data-pista="${esc(nm ?? '__sem')}" style="--i:${i}"><header><i class="fa-solid ${ic}"></i><b>${nm == null ? 'Sem pista' : esc(nm)}</b><span>${nOS} OS · ${faz} faz.</span></header>
-        <div class="ao-pi__v"><b>${nf(ha, 0)}</b><small>ha</small><em>${pc(ha ? vo / ha : 0)} voado</em></div>
+        <div class="ao-pi__v"><b>${nf(ha, 0)}</b><small>ha</small><em>${pc(ha ? vo / ha : 0)} aplicado</em></div>
         <div class="ao-pi__bar"><i style="--w:${ha ? Math.min(100, vo / ha * 100) : 0}%"></i></div>
-        <footer><span>${nf(vo, 0)} ha voados</span>${venc ? `<span class="bad">${venc} vencida${venc > 1 ? 's' : ''}</span>` : ''}${nm == null ? '<span>na FO.SA.21, fora das pistas</span>' : fora ? `<span title="OS da pista que não estão na FO.SA.21: emitidas depois, já fechadas ou número a conferir">${fora} fora da FO.SA.21</span>` : ''}</footer>${hi.length ? `<div class="ao-pi__h"><i class="fa-solid fa-clock-rotate-left"></i>histórico: <b>${hi.length} OS</b> · ${nf(haH, 0)} ha · ${pc(haH ? voH / haH : 0)} voado</div>` : ''}</button>`;
+        <footer><span>${nf(vo, 0)} ha aplicados</span>${venc ? `<span class="bad">${venc} vencida${venc > 1 ? 's' : ''}</span>` : ''}${nm == null ? '<span>na FO.SA.21, fora das pistas</span>' : fora ? `<span title="OS da pista que não estão na FO.SA.21: emitidas depois, já fechadas ou número a conferir">${fora} fora da FO.SA.21</span>` : ''}</footer>${hi.length ? `<div class="ao-pi__h"><i class="fa-solid fa-clock-rotate-left"></i>histórico: <b>${hi.length} OS</b> · ${nf(haH, 0)} ha · ${pc(haH ? voH / haH : 0)} aplicado</div>` : ''}</button>`;
     }).join('');
     el.innerHTML = cards;
     U.cascata(el);
+    pFazendas(X);
+  }
+  /** Produção do Informativo por fazenda × OS das pistas (filtra junto com a pista escolhida) */
+  function pFazendas(X) {
+    const { nf, pc, esc, dBR, sum } = U, el = $('#aoFaz'); if (!el) return;
+    const { L, I } = X;
+    if (!I.ok) { el.innerHTML = '<div class="ft-vazio">Sem produção do Informativo Operacional publicada (aba PPT). Sincronize a planilha Informativo Operacional Agrícola.</div>'; return; }
+    const A = L.filter(o => o.pista && o.naSeq !== false && (!S.pista || (S.pista === '__sem' ? false : o.pista === S.pista)));
+    const faz = [...new Set(A.map(o => o.faz))].map(f => {
+      const os = A.filter(o => o.faz === f), x = I.F[f] || { prod: 0, aloc: 0, exc: 0, ult: null, ops: {}, sobra: [], rr: [] }, ha = sum(os.map(o => o.ha)), ap = sum(os.map(o => Math.min(o.inf, o.ha)));
+      // só conta o que foi apontado desde a OS mais antiga desta lista (−7 dias): produção de antes pertence a OS anteriores
+      const ini = U.addD(os.map(o => o.em).filter(Boolean).sort()[0] || '0000-00-00', -7), exc = sum(x.sobra.filter(([d]) => d >= ini).map(v => v[1])), noPer = x.rr.filter(r => r.d >= ini), ops = {}; noPer.forEach(r => ops[r.op] = (ops[r.op] || 0) + r.ha);
+      return { f, nome: os[0].fazNome, pistas: [...new Set(os.map(o => o.pista))], os, ha, ap, p: ha ? ap / ha : 0, exc, ult: noPer.length ? noPer[noPer.length - 1].d : null, ops };
+    }).sort((a, b) => (b.ha - b.ap) - (a.ha - a.ap));
+    $('#aoFazN').textContent = `${faz.length} fazenda(s)${S.pista && S.pista !== '__sem' ? ' · pista ' + S.pista : ''} · Informativo até ${I.ult ? dBR(I.ult) : '—'}`;
+    el.innerHTML = faz.length ? `<table><thead><tr><th>Fazenda</th><th>Pista</th><th>OS na sequência</th><th class="n">Área das OS</th><th class="n">Aplicado (Informativo)</th><th>% da área</th><th class="n">Excedente</th><th class="n">Último apont.</th></tr></thead><tbody>${faz.map((z, i) => `<tr class="os-tr" style="--i:${Math.min(i, 24)};--c:#2a6fb0"><td><b>${esc(z.nome)}</b><small class="os-cod">${esc(z.f)}</small></td><td>${z.pistas.map(p => `<span class="ao-pt">${esc(p)}</span>`).join(' ')}</td><td class="ao-osl">${z.os.sort((a, b) => String(b.em).localeCompare(String(a.em))).map(o => `<span title="${esc(`OS ${o.os} · ${curto(o)} · emitida ${dBR(o.em)} · ${nf(o.ha, 1)} ha · aplicado ${nf(o.inf, 1)} ha`)}" class="${o.pi >= .9 ? 'ok' : o.inf ? 'mei' : ''}">${esc(o.os)} <em>${pc(o.pi)}</em></span>`).join('')}</td><td class="n">${nf(z.ha, 1)}</td><td class="n" title="${esc(Object.entries(z.ops).map(([k, v]) => `${k}: ${nf(v, 1)} ha`).join(' · '))}"><b>${nf(z.ap, 1)}</b></td><td><div class="pz-prog"><div class="trk"><i style="--w:${Math.min(100, z.p * 100)}%;background:#2a6fb0"></i></div><span>${pc(z.p)}</span></div></td><td class="n">${z.exc > .05 ? `<span class="os-al" title="Produção apontada na fazenda acima da área das OS">${nf(z.exc, 1)} ha</span>` : '—'}</td><td class="n">${z.ult ? dBR(z.ult) : '—'}</td></tr>`).join('')}</tbody></table>` : '<div class="ft-vazio">Nenhuma fazenda nesta pista.</div>';
   }
 
   /* ---------- cards ---------- */
   function pKpis(X) {
     const { nf, sum, kpi, cascata, animar, dBRa } = U, { L, T } = X, tot = sum(L.map(o => o.ha)), venc = L.filter(o => o.st === 'bad'), prox = L.filter(o => o.st === 'warn');
-    const conf = L.filter(o => o.pv >= .9 || o.rep.length), voadas = L.filter(o => o.pv >= .9).length, reps = L.filter(o => o.rep.length).length;
+    const conf = L.filter(o => o.pi >= .9 || o.rep.length), voadas = L.filter(o => o.pi >= .9).length, reps = L.filter(o => o.rep.length).length;
     const P = D.protocolo, pL = P ? L.filter(o => o.prot) : [];
     const el = $('#aoK');
     el.innerHTML = [
@@ -97,7 +140,7 @@ window.AviOS = (function () {
         : kpi({ t: 'Dias de carteira', ic: 'fa-hourglass-half', v: null, sub: 'publique o relatório da TRAVICAR para calcular' }),
       P ? kpi({ t: 'Último protocolo', ic: 'fa-file-signature', v: P.os.length, un: 'OS', sub: `${P.data ? 'entregue em ' + dBRa(P.data) + ' · ' : ''}${nf(sum(pL.map(o => o.ha)), 0)} ha abertos` })
         : kpi({ t: 'Último protocolo', ic: 'fa-file-signature', v: null, sub: 'sem protocolo na aba Pagina 1' }),
-      kpi({ t: 'Para conferir', ic: 'fa-circle-exclamation', v: conf.length, un: 'OS', sub: `${voadas} já voada(s) no TRAVICAR e abertas · ${reps} com talhão em outra OS`, st: conf.length ? 'warn' : 'ok' }),
+      kpi({ t: 'Para conferir', ic: 'fa-circle-exclamation', v: conf.length, un: 'OS', sub: `${voadas} aplicada(s) 100% pelo Informativo e ainda abertas · ${reps} com talhão em outra OS`, st: conf.length ? 'warn' : 'ok' }),
     ].join('');
     cascata(el); animar(el);
   }
@@ -161,23 +204,23 @@ window.AviOS = (function () {
   /* ---------- sequência de OS ---------- */
   const COLS = [
     { k: 'os', t: 'OS', v: o => +o.os || 0 }, { k: 'pista', t: 'Pista', v: o => o.pista || '~' }, { k: 'op', t: 'Operação', v: o => o.op }, { k: 'faz', t: 'Fazenda', v: o => o.fazNome || '' },
-    { k: 'tal', t: 'Talhões', v: o => o.tal || '' }, { k: 'ha', t: 'Área', n: 1, v: o => o.ha }, { k: 'pv', t: 'Voado', v: o => o.pv }, { k: 'em', t: 'Emitida', n: 1, v: o => o.em || '' },
+    { k: 'tal', t: 'Talhões', v: o => o.tal || '' }, { k: 'ha', t: 'Área', n: 1, v: o => o.ha }, { k: 'pi', t: 'Aplicado', v: o => o.pi }, { k: 'em', t: 'Emitida', n: 1, v: o => o.em || '' },
     { k: 'ini', t: 'Início prev.', n: 1, v: o => o.ini || '' }, { k: 'fim', t: 'Prazo', n: 1, v: o => o.fim || '9999' }, { k: 'sit', t: 'Situação', v: o => (o.st === 'bad' ? 0 : o.st === 'warn' ? 1 : o.fora ? 3 : 2) * 1e4 + (o.prazo ?? 9999) }, { k: 'est', t: 'Estágio · variedade', v: o => topo(o.est) || '~' },
   ];
   function pTab(X) {
     const { nf, pc, esc, dBR } = U, { L } = X, q = semAcB(S.busca);
     // "Todas abertas" não mostra o que já saiu da sequência e não está mais aberto na FO.SA.21 (fica em "Histórico")
     const base = S.ver === 'historico' ? L.filter(o => o.naSeq === false) : L.filter(o => !(o.naSeq === false && o.fora));
-    const vis = (S.ver === 'conferir' ? base.filter(o => o.pv >= .9 || o.rep.length || o.fora) : S.ver === 'vencidas' ? base.filter(o => o.st === 'bad') : base)
+    const vis = (S.ver === 'conferir' ? base.filter(o => o.pi >= .9 || o.rep.length || o.fora) : S.ver === 'vencidas' ? base.filter(o => o.st === 'bad') : base)
       .filter(o => !S.op || o.op === S.op).filter(o => !S.pista || (S.pista === '__sem' ? !o.pista : o.pista === S.pista))
       .filter(o => !q || semAcB(`${o.os} ${o.fazNome} ${o.faz} ${o.tal} ${o.pista || ''} ${o.op} ${o.opNome || ''}`).includes(q));
     const col = COLS.find(c => c.k === S.ord.k) || COLS[7], dir = S.ord.dir;
     const R = vis.slice().sort((a, b) => { const x = col.v(a), y = col.v(b); return (x < y ? -1 : x > y ? 1 : 0) * dir || String(b.em).localeCompare(String(a.em)) || (+b.os - +a.os); });
     $('#aoTabN').textContent = `${R.length} OS${S.ver === 'historico' ? ' no histórico' : ''}${S.pista ? ' · pista ' + (S.pista === '__sem' ? 'sem pista' : S.pista) : ''}${S.op ? ' · operação ' + S.op : ''}`;
-    const sit = o => [o.naSeq === false ? `<span class="os-al hist" title="Saiu da planilha de sequência${o.saiu ? ' em ' + dBR(o.saiu) : ''}; continua no histórico da pista">Saiu da sequência${o.saiu ? ' ' + dBR(o.saiu) : ''}</span>` : '', o.mov && o.mov.length ? `<span class="os-al hist" title="${esc(o.mov.map(m => `${dBR(m.d)}: ${m.de} → ${m.para}`).join(' · '))}">Mudou de pista</span>` : '', o.fora && o.naSeq !== false ? '<span class="os-al" title="Está na planilha de pistas, mas não na FO.SA.21: emitida depois, já fechada ou número a conferir">Fora da FO.SA.21</span>' : '', o.pv >= .9 ? '<span class="os-al ok">Voada · fechar OS</span>' : '', o.rep.length ? `<span class="os-al" title="Talhões também na OS ${esc(o.rep.join(', '))}">Talhão em outra OS</span>` : '', o.st === 'bad' ? `<span class="os-al bad">Vencida há ${-o.prazo} d</span>` : o.st === 'warn' ? `<span class="os-al">Vence em ${o.prazo} d</span>` : ''].join('');
+    const sit = o => [o.naSeq === false ? `<span class="os-al hist" title="Saiu da planilha de sequência${o.saiu ? ' em ' + dBR(o.saiu) : ''}; continua no histórico da pista">Saiu da sequência${o.saiu ? ' ' + dBR(o.saiu) : ''}</span>` : '', o.mov && o.mov.length ? `<span class="os-al hist" title="${esc(o.mov.map(m => `${dBR(m.d)}: ${m.de} → ${m.para}`).join(' · '))}">Mudou de pista</span>` : '', o.fora && o.naSeq !== false ? '<span class="os-al" title="Está na planilha de pistas, mas não na FO.SA.21: emitida depois, já fechada ou número a conferir">Fora da FO.SA.21</span>' : '', o.pi >= .9 ? '<span class="os-al ok" title="Área da OS coberta pela produção do Informativo Operacional na fazenda">Aplicada · fechar OS</span>' : '', o.rep.length ? `<span class="os-al" title="Talhões também na OS ${esc(o.rep.join(', '))}">Talhão em outra OS</span>` : '', o.st === 'bad' ? `<span class="os-al bad">Vencida há ${-o.prazo} d</span>` : o.st === 'warn' ? `<span class="os-al">Vence em ${o.prazo} d</span>` : ''].join('');
     const lim = S.mais ? 9999 : 40;
     const th = c => `<th${c.n ? ' class="n"' : ''}><button type="button" class="ao-ord${S.ord.k === c.k ? ' is-on' : ''}" data-ord="${c.k}" aria-label="Ordenar por ${esc(c.t)}">${esc(c.t)}<i class="fa-solid ${S.ord.k === c.k ? (dir > 0 ? 'fa-arrow-up-short-wide' : 'fa-arrow-down-wide-short') : 'fa-sort'}"></i></button></th>`;
-    $('#aoTab').innerHTML = `<table><thead><tr>${COLS.map(th).join('')}</tr></thead><tbody>${R.slice(0, lim).map((o, i) => `<tr class="os-tr${S.ab === o.os ? ' is-on' : ''}" data-os="${esc(o.os)}" style="--i:${Math.min(i, 24)};--c:${cor(o.op)}"><td><b>${esc(o.os)}</b>${o.prot ? '<small class="os-cod">últ. protocolo</small>' : ''}</td><td>${o.pista ? `<span class="ao-pt">${esc(o.pista)}</span>` : '<span class="ao-mut">—</span>'}</td><td><span class="hb-chip">${esc(o.op)}</span> <span class="os-opn">${esc(curto(o))}</span></td><td>${esc(o.fazNome)}<small class="os-cod">${esc(o.faz)}</small></td><td class="os-tal" title="${esc(o.tal)}">${esc(o.tal || '—')}</td><td class="n">${nf(o.ha, 1)}</td><td>${o.voado ? `<div class="pz-prog"><div class="trk"><i style="--w:${Math.min(100, o.pv * 100)}%;background:var(--c)"></i></div><span>${pc(o.pv)}</span></div>` : '<span class="ao-mut">—</span>'}</td><td class="n">${dBR(o.em)}</td><td class="n">${o.ini ? dBR(o.ini) : '—'}</td><td class="n">${o.fim ? `<span class="os-age ${o.st === 'nd' ? '' : o.st}">${dBR(o.fim)}</span>` : '<span class="ao-mut">—</span>'}</td><td>${sit(o)}</td><td class="ao-mut">${o.fora ? '—' : `${esc(ESTL[topo(o.est)] ? ESTN[topo(o.est)] : topo(o.est) || '—')} · ${esc(topo(o.vari) || '—')}`}</td></tr>${S.ab === o.os ? `<tr class="os-det"><td colspan="${COLS.length}"><div class="os-det__g"><div><small>Talhões · pista</small><p>${esc(o.tal || '—')}</p><p style="margin-top:6px">${o.pista ? 'Pista <b>' + esc(o.pista) + '</b>' + (o.desde ? ` · na sequência desde ${dBR(o.desde)}` : '') + (o.naSeq === false ? ` · saiu em ${dBR(o.saiu)}` : '') : 'Sem pista na planilha de sequência'}${o.mov && o.mov.length ? '<br>' + o.mov.map(m => `${dBR(m.d)}: ${esc(m.de)} → ${esc(m.para)}`).join('<br>') : ''}</p></div><div><small>Estágio de corte</small><p>${Object.entries(o.est || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(ESTL[k] || k)} · ${nf(v, 1)} ha`).join('<br>') || '—'}</p></div><div><small>Variedade · voado no TRAVICAR</small><p>${Object.entries(o.vari || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} · ${nf(v, 1)} ha`).join('<br>') || '—'}</p><p style="margin-top:6px">${o.voado ? `<b>${nf(o.voado, 1)} ha</b> voados (${pc(o.pv)})` : 'sem voo com esta OS no TRAVICAR'}${o.rep.length ? `<br>Talhões também na OS ${esc(o.rep.join(', '))}` : ''}</p></div></div></td></tr>` : ''}`).join('')}</tbody></table>${R.length > lim ? `<button type="button" class="hb-mais" data-mais="1">Ver todas (+${R.length - lim})</button>` : ''}`;
+    $('#aoTab').innerHTML = `<table><thead><tr>${COLS.map(th).join('')}</tr></thead><tbody>${R.slice(0, lim).map((o, i) => `<tr class="os-tr${S.ab === o.os ? ' is-on' : ''}" data-os="${esc(o.os)}" style="--i:${Math.min(i, 24)};--c:${cor(o.op)}"><td><b>${esc(o.os)}</b>${o.prot ? '<small class="os-cod">últ. protocolo</small>' : ''}</td><td>${o.pista ? `<span class="ao-pt">${esc(o.pista)}</span>` : '<span class="ao-mut">—</span>'}</td><td><span class="hb-chip">${esc(o.op)}</span> <span class="os-opn">${esc(curto(o))}</span></td><td>${esc(o.fazNome)}<small class="os-cod">${esc(o.faz)}</small></td><td class="os-tal" title="${esc(o.tal)}">${esc(o.tal || '—')}</td><td class="n">${nf(o.ha, 1)}</td><td>${o.inf ? `<div class="pz-prog" title="${nf(o.inf, 1)} ha do Informativo Operacional${o.infUlt ? ' · último apontamento ' + dBR(o.infUlt) : ''}"><div class="trk"><i style="--w:${Math.min(100, o.pi * 100)}%;background:var(--c)"></i></div><span>${pc(o.pi)}</span></div>` : '<span class="ao-mut">—</span>'}</td><td class="n">${dBR(o.em)}</td><td class="n">${o.ini ? dBR(o.ini) : '—'}</td><td class="n">${o.fim ? `<span class="os-age ${o.st === 'nd' ? '' : o.st}">${dBR(o.fim)}</span>` : '<span class="ao-mut">—</span>'}</td><td>${sit(o)}</td><td class="ao-mut">${o.fora ? '—' : `${esc(ESTL[topo(o.est)] ? ESTN[topo(o.est)] : topo(o.est) || '—')} · ${esc(topo(o.vari) || '—')}`}</td></tr>${S.ab === o.os ? `<tr class="os-det"><td colspan="${COLS.length}"><div class="os-det__g"><div><small>Talhões · pista</small><p>${esc(o.tal || '—')}</p><p style="margin-top:6px">${o.pista ? 'Pista <b>' + esc(o.pista) + '</b>' + (o.desde ? ` · na sequência desde ${dBR(o.desde)}` : '') + (o.naSeq === false ? ` · saiu em ${dBR(o.saiu)}` : '') : 'Sem pista na planilha de sequência'}${o.mov && o.mov.length ? '<br>' + o.mov.map(m => `${dBR(m.d)}: ${esc(m.de)} → ${esc(m.para)}`).join('<br>') : ''}</p></div><div><small>Estágio de corte</small><p>${Object.entries(o.est || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(ESTL[k] || k)} · ${nf(v, 1)} ha`).join('<br>') || '—'}</p></div><div><small>Variedade · aplicado</small><p>${Object.entries(o.vari || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} · ${nf(v, 1)} ha`).join('<br>') || '—'}</p><p style="margin-top:6px">Informativo (fazenda ${esc(o.faz)}): ${o.inf ? `<b>${nf(o.inf, 1)} ha</b> nesta OS (${pc(o.pi)})${o.infUlt ? ' · último ' + dBR(o.infUlt) : ''}` : 'sem produção ligada a esta OS'}<br>TRAVICAR (nº da OS): ${o.voado ? `${nf(o.voado, 1)} ha (${pc(o.pv)})` : '—'}${o.rep.length ? `<br>Talhões também na OS ${esc(o.rep.join(', '))}` : ''}</p></div></div></td></tr>` : ''}`).join('')}</tbody></table>${R.length > lim ? `<button type="button" class="hb-mais" data-mais="1">Ver todas (+${R.length - lim})</button>` : ''}`;
     U.mover($('#aoVer'), $(`#aoVer button[data-v="${S.ver}"]`), true);
   }
   const semAcB = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -205,6 +248,8 @@ window.AviOS = (function () {
       let tm; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { if (D && visivel()) pPrazo(lista()); }, 220); });
     }
     tudo(); montado = true;
+    // o Informativo (preparo.json) pode carregar depois: redesenha quando chegar
+    if (window.Preparo && !Preparo.dados) { let n = 0; const t = setInterval(() => { if (Preparo.dados || ++n > 20) { clearInterval(t); if (Preparo.dados) tudo(); } }, 1000); }
   }
   if (window.Layout) {
     const ant = Layout.aoEntrar;

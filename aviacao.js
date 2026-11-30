@@ -149,7 +149,7 @@ window.Aviacao = (function () {
   function tudo(semFiltro) {
     if (!semFiltro) S.sync();
     const L = sel();
-    pResumo(L); pCiclo(L); pProd(L); pQual(L); pVoo(L); pLeitura(L); pTab(L);
+    pResumo(L); pCiclo(L); pProd(L); pQual(L); pVoo(L); pLeitura(L); if ($('#avTab')) pTab(L); // tabela Trabalhos removida da página
     const fim = D.trabalhos.length ? D.trabalhos[D.trabalhos.length - 1].ini : null;
     $('#avPgData').textContent = fim ? `TRAVICAR · último trabalho em ${U.dBRa(fim.slice(0, 10))}` : 'TRAVICAR';
   }
