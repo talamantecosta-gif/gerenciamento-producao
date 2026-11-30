@@ -109,13 +109,7 @@ window.Aviacao = (function () {
     const st = v => stI(v * 100);
     linha($('#avChAc'), dias.map(dBR), serie('acerto'), { pct: true, meta: FX.ok / 100, maior: true, nome: 'Índice de acerto', fmt: v => nf(v * 100, 1) + '%', stv: st, h: 230 });
     linha($('#avChUn'), dias.map(dBR), serie('unif'), { pct: true, meta: FX.ok / 100, maior: true, nome: 'Índice de uniformidade', fmt: v => nf(v * 100, 1) + '%', stv: st, h: 230 });
-    // faixas por hectare
-    const fx = [{ n: `≥ ${FX.ok}%`, f: v => v >= FX.ok, c: '#2E7D32' }, { n: `${FX.warn}–${FX.ok}%`, f: v => v >= FX.warn && v < FX.ok, c: '#E0A100' }, { n: `< ${FX.warn}%`, f: v => v < FX.warn, c: '#C62828' }];
-    const bloco = (k, nome) => { const V = L.filter(t => t[k] != null && t.ha > 0), T = sum(V.map(t => t.ha)); return `<div class="av-fx"><b>${nome}</b><div class="pz-st100__b">${fx.map((x, i) => { const h = sum(V.filter(t => x.f(t[k])).map(t => t.ha)); return h ? `<i style="--w:${h / T * 100}%;--i:${i};background:${x.c}" data-tip="${esc(`<b>${nome} ${x.n}</b><br>${nf(h, 1)} ha · ${pc(h / T)} da área<br>${V.filter(t => x.f(t[k])).length} trabalho(s)`)}">${h / T >= .1 ? pc(h / T) : ''}</i>` : ''; }).join('')}</div></div>`; };
-    $('#avFaixas').innerHTML = L.length ? bloco('acerto', 'Acerto') + bloco('unif', 'Uniformidade') + `<div class="av-fxl">${fx.map(x => `<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')}<small>% da área aplicada em cada faixa</small></div>` : '<div class="ft-vazio">Sem trabalhos no período.</div>';
-    // piores trabalhos
-    const piores = L.filter(t => t.acerto != null).sort((a, b) => (a.acerto + (a.unif ?? 100)) - (b.acerto + (b.unif ?? 100))).slice(0, 6);
-    $('#avPiores').innerHTML = piores.length ? piores.map(t => `<div class="av-pi"><div><b>${esc(t.id)}</b><small>${U.dBRa(t.d)} · ${nf(t.ha, 1)} ha</small></div><span class="ft-tag ${stI(t.acerto)}">acerto ${nf(t.acerto)}%</span><span class="ft-tag ${stI(t.unif)}">unif. ${t.unif == null ? '—' : nf(t.unif) + '%'}</span></div>`).join('') : '<div class="ft-vazio">Sem trabalhos no período.</div>';
+    // (gráficos "Área por faixa de índice" e "Trabalhos com menor índice" removidos a pedido)
   }
 
   /* =================== VOO (altura e velocidade) =================== */

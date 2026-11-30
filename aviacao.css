@@ -132,3 +132,6 @@ th.n .ao-ord { flex-direction: row-reverse; }
 .ao-pi__h { font-size: 11px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 7px; }
 .ao-pi__h i { margin-right: 5px; } .ao-pi__h b { color: var(--ink); }
 .os-al.hist { background: #EEF1F6; color: #3F5470; }
+
+/* atributo hidden vale mesmo em .card / .section (display do componente sobrescrevia) */
+#avOS[hidden], #aoPistasBox[hidden] { display: none !important; }

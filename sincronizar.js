@@ -78,15 +78,22 @@ window.Sincronizar = (function () {
     for (const x of l) if (x.isSameEntry && await x.isSameEntry(h)) return l;
     l.push(h); await gravarPastas(l); return l;
   }
+  // nome do arquivo comparado sem acento (o OneDrive/Mac às vezes grava "é" como "e" + acento separado)
+  const nomeBusca = n => String(n || '').normalize('NFC');
+  const nomeSemAc = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const tipoDoNome = n => TIPOS.find(t => t.rx.test(nomeBusca(n)) || t.rx.test(nomeSemAc(n)));
+  const NIVEIS = 3; // pasta vinculada + até 3 níveis de subpastas
   // lê o que conseguir: arquivo bloqueado ou subpasta sem acesso é pulado, sem parar a pasta inteira
-  async function varrer(dir, nivel, achados, pasta) {
+  async function varrer(dir, nivel, achados, pasta, caminho) {
     for await (const [nome, h] of dir.entries()) {
+      const onde = caminho ? `${caminho}/${nome}` : nome;
       try {
         if (h.kind === 'file' && !nome.startsWith('~$')) {
-          const t = TIPOS.find(t => t.rx.test(nome));
-          if (t) { const f = await h.getFile(); (achados.cands = achados.cands || {}); (achados.cands[t.tipo] = achados.cands[t.tipo] || []).push({ f, pasta }); }
-        } else if (h.kind === 'directory' && nivel < 1) await varrer(h, nivel + 1, achados, pasta);
-      } catch (e) { log(`<b>${esc(nome)}</b> (${esc(pasta)}): sem acesso ou aberto em outro programa — pulei.`, 'bad'); }
+          const t = tipoDoNome(nome);
+          if (t) { const f = await h.getFile(); (achados.cands = achados.cands || {}); (achados.cands[t.tipo] = achados.cands[t.tipo] || []).push({ f, pasta, onde }); }
+          else if (/\.xls[xmb]?$/i.test(nome)) (achados.outros = achados.outros || []).push({ h, pasta, onde }); // nome diferente: pode ser reconhecida pelo conteúdo
+        } else if (h.kind === 'directory' && nivel < NIVEIS && !/^(\.|~|node_modules$)/.test(nome)) await varrer(h, nivel + 1, achados, pasta, onde);
+      } catch (e) { log(`<b>${esc(onde)}</b> (${esc(pasta)}): não consegui abrir — está aberto no Excel ou ainda baixando do OneDrive? Feche/aguarde e sincronize de novo.`, 'bad'); }
     }
   }
 
@@ -95,22 +102,41 @@ window.Sincronizar = (function () {
   const ABAS = {
     fert: n => n.some(x => /^painel$/i.test(x.trim())) && n.some(x => /produ[cç][aã]o\s*turno/i.test(x)),
     pulv: n => n.some(x => /ioa\s*pulve/i.test(x)) && n.some(x => /^tabelas$/i.test(x.trim())),
-    avi: n => n.some(x => /trabalho/i.test(x)),
+    avi: n => n.some(x => /trabalho/i.test(x)), // ou cabeçalho do relatório TRAVICAR (ver cabecalhoAvi)
     prep: n => n.some(x => /^form1$/i.test(x.trim())),
-    pista: n => n.some(x => /pirapitinga|tupaciguara|caf[eé]|planalto|drone|pista/i.test(x)),
+    pista: n => n.filter(x => /pirapitinga|tupaciguara|caf[eé]|planalto|drone|pista/i.test(x)).length >= 2,
     osa: n => n.some(x => /^ordem de servi/i.test(x.trim())) && n.some(x => /^fazendas$/i.test(x.trim())),
     herb: n => n.some(x => /^i\s*-\s*locais de produ/i.test(x.trim())) && n.some(x => /^resumo$/i.test(x.trim())),
     abast: () => true, usuarios: () => true,
   };
+  // relatório TRAVICAR exportado com outra aba: reconhece pelo cabeçalho ("Hectares Aplicados", "Identificação do Trabalho")
+  const cabecalhoAvi = (X, buf) => { try { const wb = X.read(buf, { type: 'array', sheetRows: 12 }); return wb.SheetNames.some(n => X.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' }).some(r => r.some(c => /hectares aplicados|identifica[cç][aã]o do trabalho/i.test(String(c))))); } catch (e) { return false; } };
   async function escolher(achados) {
     const C = achados.cands || {}; let X = null;
+    const confere = async (t, c) => {
+      X = X || await carregaXlsx(); const buf = await c.f.arrayBuffer();
+      const nomes = X.read(buf, { type: 'array', bookSheets: true }).SheetNames;
+      return ABAS[t.tipo](nomes) || (t.tipo === 'avi' && cabecalhoAvi(X, buf));
+    };
     for (const t of TIPOS) {
       const l = (C[t.tipo] || []).sort((a, b) => b.f.lastModified - a.f.lastModified);
       if (!l.length) continue;
       if (l.length === 1 && ABAS[t.tipo] === ABAS.abast) { achados[t.tipo] = l[0]; continue; }
       for (const c of l) {
-        try { X = X || await carregaXlsx(); const nomes = X.read(await c.f.arrayBuffer(), { type: 'array', bookSheets: true }).SheetNames; if (ABAS[t.tipo](nomes)) { achados[t.tipo] = c; break; } log(`<b>${esc(c.f.name)}</b> (${esc(c.pasta)}): não é a planilha de ${esc(t.nome)} (abas diferentes) — ignorei.`); }
-        catch (e) { log(`<b>${esc(c.f.name)}</b> (${esc(c.pasta)}): não consegui abrir — pulei.`, 'bad'); }
+        try { if (await confere(t, c)) { achados[t.tipo] = c; break; } log(`<b>${esc(c.onde || c.f.name)}</b> (${esc(c.pasta)}): não é a planilha de ${esc(t.nome)} (abas diferentes) — ignorei.`); }
+        catch (e) { log(`<b>${esc(c.onde || c.f.name)}</b> (${esc(c.pasta)}): não consegui abrir — está aberto no Excel ou ainda baixando do OneDrive? Pulei.`, 'bad'); }
+      }
+    }
+    // tipos que não apareceram pelo nome: procura entre as outras planilhas das pastas pelo conteúdo (abas/cabeçalho)
+    const faltam = TIPOS.filter(t => !achados[t.tipo] && ABAS[t.tipo] !== ABAS.abast && t.tipo !== 'prep'); // Form1 é genérico demais para reconhecer só pelo conteúdo
+    const outros = (achados.outros || []).slice(0, 40);
+    if (faltam.length && outros.length) {
+      for (const o of outros) {
+        try {
+          const f = await o.h.getFile(); if (f.size > 40e6) continue;
+          const c = { f, pasta: o.pasta, onde: o.onde };
+          for (const t of faltam) if (!achados[t.tipo] && await confere(t, c)) { achados[t.tipo] = c; log(`${esc(t.nome)}: reconheci <b>${esc(o.onde)}</b> pelo conteúdo (o nome do arquivo é diferente do esperado).`); break; }
+        } catch (e) { /* bloqueado: segue */ }
       }
     }
   }
@@ -255,7 +281,7 @@ window.Sincronizar = (function () {
     try {
       if (!window.Acesso || !Acesso.unlocked) throw new Error('entre com seu usuário antes de sincronizar.');
       const achados = {};
-      const porArquivos = fs => fs.forEach(f => { const t = TIPOS.find(t => t.rx.test(f.name)); if (t) { (achados.cands = achados.cands || {}); (achados.cands[t.tipo] = achados.cands[t.tipo] || []).push({ f, pasta: 'arquivo escolhido' }); } else log(`<b>${esc(f.name)}</b>: não reconheci essa planilha pelo nome.`, 'bad'); });
+      const porArquivos = fs => fs.forEach(f => { const t = tipoDoNome(f.name); if (t) { (achados.cands = achados.cands || {}); (achados.cands[t.tipo] = achados.cands[t.tipo] || []).push({ f, pasta: 'arquivo escolhido' }); } else log(`<b>${esc(f.name)}</b>: não reconheci essa planilha pelo nome.`, 'bad'); });
       if (manuais) { log(`Planilhas escolhidas: ${manuais.length}.`); porArquivos(manuais); }
       else if (SUPORTA) {
         log('Procurando as pastas vinculadas…');
@@ -271,7 +297,7 @@ window.Sincronizar = (function () {
         }
         for (const h of l) {
           if (!(await temPerm(h)) && !(await pedirPerm(h))) { log(`Pasta <b>${esc(h.name)}</b>: sem permissão de leitura (use Pastas → Liberar).`, 'bad'); continue; }
-          try { await varrer(h, 0, achados, h.name); log(`Pasta <b>${esc(h.name)}</b> lida.`); } catch (e) { log(`Pasta <b>${esc(h.name)}</b>: não consegui ler (${esc(e.message || e)}).`, 'bad'); }
+          try { await varrer(h, 0, achados, h.name, ''); log(`Pasta <b>${esc(h.name)}</b> lida.`); } catch (e) { log(`Pasta <b>${esc(h.name)}</b>: não consegui ler (${esc(e.message || e)}).`, 'bad'); }
         }
       } else {
         log('Este navegador não abre pastas: clique em <b>Escolher planilhas</b> e marque as que você tem (pode marcar várias).');
@@ -279,9 +305,9 @@ window.Sincronizar = (function () {
       }
       await escolher(achados);
       const vistas = TIPOS.filter(t => achados[t.tipo] && !(t.tipo === 'usuarios' && window.Layout && !Layout.admin()));
-      vistas.forEach(t => { const a = achados[t.tipo]; log(`${t.nome}: <b>${esc(a.f.name)}</b> (${esc(a.pasta)}) · salva em ${new Date(a.f.lastModified).toLocaleString('pt-BR')}`); });
+      vistas.forEach(t => { const a = achados[t.tipo]; log(`${t.nome}: <b>${esc(a.onde || a.f.name)}</b> (${esc(a.pasta)}) · salva em ${new Date(a.f.lastModified).toLocaleString('pt-BR')}`); });
       const fora = TIPOS.filter(t => !achados[t.tipo] && !(t.tipo === 'usuarios' && window.Layout && !Layout.admin()));
-      if (fora.length && vistas.length) log(`Não estão nas suas pastas: ${fora.map(t => t.nome).join(', ')}. Essas partes do painel continuam como estão.`);
+      if (fora.length && vistas.length) log(`Não encontrei nas suas pastas: ${fora.map(t => t.nome).join(', ')}. Essas partes do painel continuam como estão. Se a planilha está lá, confira se a pasta certa está em <b>Pastas</b> e se o arquivo não está aberto no Excel.`);
       if (!vistas.length) throw new Error('nenhuma planilha encontrada. Confira no botão <b>Pastas</b> ou use <b>Escolher planilhas</b>.');
 
       const c = await cfg.get(), S0 = sigs.get(), S1 = { ...S0 }, arquivos = [];

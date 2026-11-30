@@ -63,7 +63,8 @@ window.AviOS = (function () {
   /* ---------- OS por pista ---------- */
   function pPistas(X) {
     const { nf, pc, esc, sum } = U, el = $('#aoPistas'), box = $('#aoPistasBox');
-    if (!P || !P.pistas) { box.hidden = true; return; } box.hidden = false;
+    box.hidden = false;
+    if (!P || !P.pistas || !P.pistas.length) { el.innerHTML = '<div class="ft-vazio" style="grid-column:1/-1">A sequência por pista ainda não foi publicada. Coloque a planilha <b>Sequência Aplicação Aérea</b> numa pasta vinculada e use “Sincronizar”.</div>'; return; }
     const { L } = X, nomes = [...P.pistas.map(p => p.nome), null];
     const cards = nomes.map((nm, i) => {
       const A = L.filter(o => o.pista === nm); if (!A.length) return '';

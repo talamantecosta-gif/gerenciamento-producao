@@ -60,7 +60,7 @@
 /* OS */
 .pz-tab { overflow-x: auto; }
 .pz-tab table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.pz-tab th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0; background: #fff; }
+.pz-tab th { z-index: 3; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0; background: #fff; }
 .pz-tab td { padding: 8px; border-bottom: 1px solid #F0F2EE; vertical-align: middle; white-space: nowrap; }
 .pz-tab .n { text-align: right; font-variant-numeric: tabular-nums; }
 .pz-tab tbody tr { transition: background .2s; } .pz-tab tbody tr:hover { background: var(--campo); }
@@ -226,3 +226,6 @@
 .hb-it__n { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .hb-seq { font-size: 11px; }
 @media (max-width: 760px) { .os-lh { flex-wrap: wrap; } .os-lh__d { justify-content: flex-start; } }
+
+/* cabeçalho fixo da tabela fica por cima das linhas animadas (a animação cria camada própria) */
+.pz-tab thead th { z-index: 3; background: #fff; box-shadow: 0 1px 0 var(--line); }
