@@ -85,3 +85,12 @@
   .pp-ic__top { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 4px; } .pp-ic__op { grid-template-columns: 10px minmax(0, 1fr) 48px auto 30px; gap: 6px; }
   .pp-hm { grid-template-columns: 110px repeat(var(--n), minmax(14px, 1fr)); }
 }
+
+/* informativo do dia: a tabela de detalhamento cabe sempre no cartão (nomes longos quebram linha) */
+.pp-ic__tb { table-layout: fixed; width: 100%; }
+.pp-ic__tb col.c-op { width: 31%; } .pp-ic__tb col.c-t { width: 8%; } .pp-ic__tb col.c-fz { width: 31%; } .pp-ic__tb col.c-pd { width: 14%; } .pp-ic__tb col.c-ac { width: 16%; }
+.pp-ic__tb thead th { white-space: normal; line-height: 1.2; vertical-align: bottom; }
+.pp-ic__tb tbody th, .pp-ic__tb td:nth-child(3) { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+.pp-ic__tb tbody th { padding-left: 18px; text-indent: -12px; }
+.pp-ic__tb tbody th .pp-op__dot { text-indent: 0; }
+.pp-ic__tb td, .pp-ic__tb th { vertical-align: middle; }
