@@ -7,7 +7,7 @@
    ========================================================================= */
 window.Fertirrigacao = (function () {
   'use strict';
-  const VERSAO = 2;
+  const VERSAO = 3;
   const ARQ = 'fertirrigacao.json';
   const SAFRA_INI = '2026-04-01';
   const TU = ['A', 'B', 'C'];
@@ -248,7 +248,7 @@ window.Fertirrigacao = (function () {
     const el = $('#ftFrentes');
     el.innerHTML = FR.filter(f => P[f]).map(f => {
       const p = P[f], al = [...p.aplicadores, ...p.conjuntos].filter(e => e.alerta).length;
-      const tile = (ic, rot, val, un = '') => `<div class="ft-tile"><i class="fa-solid ${ic}"></i><small>${rot}</small><b title="${esc(val)}">${val === '' || val == null ? '—' : esc(val)}${un && val !== '' && val != null ? `<em>${un}</em>` : ''}</b></div>`;
+      const tile = (ic, rot, val, un = '', dica) => `<div class="ft-tile"><i class="fa-solid ${ic}"></i><small>${rot}</small><b title="${esc(dica || val)}">${val === '' || val == null ? '—' : esc(val)}${un && val !== '' && val != null ? `<em>${un}</em>` : ''}</b></div>`;
       const aplic = p.aplicadores.map(a => `<div class="ft-eq${a.alerta ? ' al' : ''}"${a.alerta ? ' data-tip="Em manutenção (vermelho no PAINEL)"' : ''}><span class="ic"><i class="fa-solid fa-tractor"></i></span><div><div class="nm">${a.modelo} ${a.frota}</div><div class="sb">implemento ${a.implemento}</div></div><div class="cods">${a.alerta ? '<span class="ft-pulso"></span>' : ''}</div></div>`).join('');
       const conj = p.conjuntos.map(c => `<div class="ft-eq${c.alerta ? ' al' : ''}"${c.alerta ? ` data-tip="Em manutenção: ${esc(c.alertas.join(', '))}"` : ''}><span class="ic"><i class="fa-solid ${c.cavalo ? 'fa-truck-moving' : 'fa-trailer'}"></i></span><div><div class="nm">${c.cavalo ? 'Cavalo ' + c.cavalo : 'Trelas'}</div><div class="sb">${c.cavalo ? (c.trelas.length ? 'conjunto' : 'sem trela') : 'sem cavalo'}</div></div><div class="cods">${c.trelas.map(t => `<span class="c${c.alertas.includes(t) ? ' al' : ''}">${t}</span>`).join('')}${c.alerta ? '<span class="ft-pulso" style="align-self:center;margin-left:4px"></span>' : ''}</div></div>`).join('');
       const nec = p.necCaminhoes, cav = p.conjuntos.filter(c => c.cavalo).length;
@@ -265,7 +265,7 @@ window.Fertirrigacao = (function () {
             ${tile('fa-industry', 'Carregamento', p.carregamento)}
             ${tile('fa-file-lines', 'OS', p.os)}
             ${tile('fa-truck', 'Caminhões nec.', nec == null ? '' : nf(nec))}
-            ${tile('fa-arrows-rotate', 'Bate-volta', p.bateVolta || 'Não')}
+            ${tile('fa-arrows-rotate', 'Bate-volta', p.bateVolta || 'Não', '', p.bateVoltaTrelas ? `Cavalo ${p.bateVolta} · trelas ${p.bateVoltaTrelas}` : '')}
           </div>
           <div class="ft-linha"><i class="fa-solid fa-map-location-dot"></i><div><span>Talhões</span><br><b>${esc(p.talhoes || '—')}</b></div></div>
           <div class="ft-linha"><i class="fa-solid fa-droplet"></i><div><span>Operação</span><br><b>${esc(p.operacao || '—')}</b></div></div>

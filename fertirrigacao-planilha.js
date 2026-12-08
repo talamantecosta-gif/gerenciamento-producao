@@ -10,7 +10,7 @@
    ========================================================================= */
 (function (root) {
   'use strict';
-  const VERSAO = 1;
+  const VERSAO = 2;
   const FRENTES = ['F3', 'F4', 'F5', 'F6'];
 
   const semAc = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -101,22 +101,54 @@
     const trelas = cav ? cods.slice(1) : cods;
     return { tipo: 'conjunto', cavalo: cav, trelas, alerta: cods.some(verm), alertas: cods.filter(verm) };
   }
+  /* Os campos são achados pelo rótulo da coluna da esquerda (Lâmina, Velocidade…),
+     não pelo número da linha: se a planilha ganhar uma linha nova, nada escorrega. */
+  const ROTULOS = [
+    ['lamina', /^lamina/], ['velocidade', /^velocidade/], ['bateVolta', /^bate.?volta/], ['carregamento', /^carregamento/],
+    ['raio', /^raio/], ['os', /^o\.?s\.?$|^ordem/], ['talhoes', /^talh/], ['necCaminhoes', /^necessidade|^nec\.? ?caminh/], ['operacao', /^operac/],
+  ];
+  const kmNum = v => { if (typeof v === 'number') return v; const m = String(v ?? '').match(/-?\d+(?:[.,]\d+)?/); return m ? num(m[0]) : null; };
   function lerPainel(ws, cores) {
     const out = {};
+    const ref = XLSX_ref(ws);
     FRENTES.forEach(f => {
       const [a, b] = COL_PAINEL[f];
-      const v = r => cel(ws, b + r);
+      const rot = r => semAc(cel(ws, a + r));
+      const linha = {};
+      let rEquip = null, rObs = null, rTit = null;
+      for (let r = 1; r <= Math.min(ref, 80); r++) {
+        const t = rot(r);
+        if (!t) continue;
+        if (rTit == null && /^frente\s*\d/.test(t)) rTit = r;
+        if (rEquip == null && /^equipamento/.test(semAc(cel(ws, 'B' + r)))) rEquip = r;
+        if (rObs == null && /^observ/.test(t)) rObs = r;
+        const k = ROTULOS.find(([, rx]) => rx.test(t));
+        if (k && linha[k[0]] == null) linha[k[0]] = r;
+      }
+      /* linha do bate-volta: às vezes o rótulo é trocado pelo cavalo (ex.: 30157 | 50335/50337) */
+      if (linha.bateVolta == null && linha.velocidade != null && linha.carregamento === linha.velocidade + 2) linha.bateVolta = linha.velocidade + 1;
+      const v = k => linha[k] == null ? null : cel(ws, b + linha[k]);
+      let bv = null, bvTrelas = null;
+      if (linha.bateVolta != null) {
+        const lab = cel(ws, a + linha.bateVolta), val = txt(v('bateVolta'));
+        if (/^bate.?volta/.test(semAc(lab))) bv = val && val !== '0' && semAc(val) !== 'nao' ? val : null;
+        else { bv = txt(lab) || null; bvTrelas = val && val !== '0' ? val : null; }
+      }
+      const rCod = linha.lamina != null ? linha.lamina - 1 : (rTit != null ? rTit + 1 : 5);
       const eq = [];
-      for (let r = 16; r <= 25; r++) { const e = equipamento(cel(ws, a + r), cores[a + r]); if (e) eq.push(e); }
+      const r0 = rEquip != null ? rEquip + 1 : rCod + 12, r1 = rObs != null ? rObs - 1 : r0 + 9;
+      for (let r = r0; r <= r1; r++) { const e = equipamento(cel(ws, a + r), cores[a + r]); if (e) eq.push(e); }
       out[f] = {
-        codigo: txt(cel(ws, a + 4)), fazenda: titulo(txt(v(4))),
-        lamina: num(v(5)), velocidade: num(v(6)), bateVolta: txt(v(7)) === '0' ? null : txt(v(7)) || null,
-        carregamento: txt(v(8)), raio: num(v(9)), os: txt(v(10)), talhoes: txt(v(11)), necCaminhoes: num(v(12)), operacao: txt(v(13)),
+        codigo: txt(cel(ws, a + rCod)), fazenda: titulo(txt(cel(ws, b + rCod))),
+        lamina: num(v('lamina')), velocidade: num(v('velocidade')), bateVolta: bv, bateVoltaTrelas: bvTrelas,
+        carregamento: txt(v('carregamento')) || null, raio: kmNum(v('raio')), os: txt(v('os')) || null, talhoes: txt(v('talhoes')) || null,
+        necCaminhoes: num(v('necCaminhoes')), operacao: txt(v('operacao')) || null,
         aplicadores: eq.filter(e => e.tipo === 'aplicador'), conjuntos: eq.filter(e => e.tipo === 'conjunto'), notas: eq.filter(e => e.tipo === 'nota').map(e => e.texto),
       };
     });
     return out;
   }
+  const XLSX_ref = ws => { const m = /:[A-Z]+(\d+)$/.exec((ws && ws['!ref']) || ''); return m ? +m[1] : 60; };
 
   /* ---------- DIMENSIONAMENTO DIÁRIO (só a cota do dia) ---------- */
   function lerCota(ws) {
