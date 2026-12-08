@@ -10,13 +10,15 @@
    ========================================================================= */
 window.AviOS = (function () {
   'use strict';
-  const VERSAO = 2, ARQ = 'osaerea.json', ARQ_P = 'pistaaerea.json';
+  const VERSAO = 3, ARQ = 'osaerea.json', ARQ_P = 'pistaaerea.json';
   const COR = { '1188': '#1F4D2B', '1141': '#2a6fb0', '1210': '#5E9A57', '1220': '#B07A00' };
   const CURTO = { '1188': '1ª Aplic. Aérea Foliar', '1141': 'Aérea Amin/outros', '1210': '2ª Aplic. Aérea Foliar', '1220': 'Aérea Inseticida' };
   const FAIXAS = ['até 3', '3–5', '5–7', '7–9', '9–12', '12+'];
   const EST = ['ADEF', '18MC', '12MC', '12IN', '12IF', '18MF', '2ºC', '3ºC', '4ºC', '5ºC', '6ºC', '7ºC', '8ºC', '9ºC', '10ºC', '11ºC', '12ºC', '>12º', 'REF', 'EXP'];
   const ESTN = { ADEF: 'A def.', '18MC': 'P18', '12MC': 'P12', '12IN': 'P12i', '12IF': 'P12f', '18MF': 'P18f' };
   const ESTL = { ADEF: 'A definir', '18MC': 'Cana planta 18 meses', '12MC': 'Cana planta 12 meses', '12IN': 'Cana planta 12 meses (inverno)', '12IF': 'Cana planta 12 meses (12IF)', '18MF': 'Cana planta 18 meses (18MF)' };
+  /** início das verificações: OS emitidas antes desta data e apontamentos anteriores não entram em nada */
+  const INICIO = '2026-12-01';
   const PRAZO_ALERTA = 7; // dias: "vence em breve"
   let D = null, P = null, U = null, S = { ver: 'abertas', op: null, pista: null, ab: null, mais: false, ord: { k: 'em', dir: -1 }, busca: '' }, montado = false, ligado = false;
   const $ = s => document.querySelector(s);
@@ -33,7 +35,7 @@ window.AviOS = (function () {
     const ritmo = U.sum(T.filter(t => t.d >= ini).map(t => t.ha || 0)) / 14;
     const area = {}; D.os.forEach(o => area[o.os] = o.ha);
     const voado = {};
-    T.forEach(t => { if (!t.os) return; const L = t.os.split(/\s*,\s*/).filter(x => area[x] != null); if (!L.length) return; const tot = U.sum(L.map(x => area[x])) || L.length; L.forEach(x => voado[x] = (voado[x] || 0) + (t.ha || 0) * (area[x] || 1) / tot); });
+    T.forEach(t => { if (!t.os || (t.d && t.d < INICIO)) return; const L = t.os.split(/\s*,\s*/).filter(x => area[x] != null); if (!L.length) return; const tot = U.sum(L.map(x => area[x])) || L.length; L.forEach(x => voado[x] = (voado[x] || 0) + (t.ha || 0) * (area[x] || 1) / tot); });
     return { ok: true, ritmo, voado, ult };
   }
   /** Produção aérea do Informativo Operacional (aba PPT: operações "Aplicação Foliar V0", "1ª/2ª/3ª Aplicação Foliar")
@@ -43,7 +45,7 @@ window.AviOS = (function () {
       Apontamentos de antes da 1ª OS da fazenda (−7 dias) não entram. */
   const INF_OP = /foliar/i;
   function informativo(L) {
-    const R = ((window.Preparo && Preparo.dados && Preparo.dados.registros) || []).filter(r => INF_OP.test(r.op || '') && r.cod && r.ha > 0);
+    const R = ((window.Preparo && Preparo.dados && Preparo.dados.registros) || []).filter(r => INF_OP.test(r.op || '') && r.cod && r.ha > 0 && r.d >= INICIO);
     L.forEach(o => { o.inf = 0; o.infUlt = null; });
     const porFaz = {}; L.forEach(o => { if (o.faz && o.faz !== '—') (porFaz[o.faz] = porFaz[o.faz] || []).push(o); });
     const F = {};
@@ -64,7 +66,7 @@ window.AviOS = (function () {
   function lista() {
     const h = hoje(), T = travicar(), prot = new Set((D.protocolo && D.protocolo.os) || []);
     // talhão (sem o 500, carreador) em mais de uma OS aberta da mesma operação
-    const vis = {}; D.os.forEach(o => o.tal.split('-').filter(t => t && t !== '500').forEach(t => (vis[`${o.op}|${o.faz}|${t}`] = vis[`${o.op}|${o.faz}|${t}`] || new Set()).add(o.os)));
+    const vis = {}; D.os.filter(o => o.em && o.em >= INICIO).forEach(o => o.tal.split('-').filter(t => t && t !== '500').forEach(t => (vis[`${o.op}|${o.faz}|${t}`] = vis[`${o.op}|${o.faz}|${t}`] || new Set()).add(o.os)));
     const rep = {}; Object.values(vis).filter(s => s.size > 1).forEach(s => s.forEach(x => (rep[x] = rep[x] || new Set(), s.forEach(y => y !== x && rep[x].add(y)))));
     // pista de cada OS (planilha de sequência aérea)
     // (histórico: OS que saiu da planilha continua ligada à pista, com ativa = false)
@@ -82,6 +84,8 @@ window.AviOS = (function () {
       const ha = it.desde ? it.ha : Math.round(it.ha / it.os.length * 100) / 100;
       L.push({ ...hist(x), os: x, op: it.op || '—', opNome: it.opNome || 'Operação não informada', em: it.em, ini: null, fim: null, faz: it.faz || '—', fazNome: it.fazNome, tal: '', ha, est: {}, vari: {}, idade: [], prazo: null, st: 'nd', ...voo(x, ha), prot: prot.has(x), rep: [], pista: p.nome, fora: true });
     })));
+    // só OS emitidas a partir do início das verificações (cards, fazendas, sequência, vencidas, conferir e histórico)
+    for (let i = L.length - 1; i >= 0; i--) if (!L[i].em || L[i].em < INICIO) L.splice(i, 1);
     const I = informativo(L);
     return { L, T, h, I };
   }
@@ -99,13 +103,13 @@ window.AviOS = (function () {
       const Aat = A.filter(o => o.naSeq !== false), Ahi = A.filter(o => o.naSeq === false);
       const ha = sum(Aat.map(o => o.ha)), // área das OS (FO.SA.21 quando a OS está lá; senão a da planilha) — mesma base da tabela por fazenda
         vo = Math.min(ha, sum(Aat.map(o => Math.min(o.inf, o.ha)))), venc = Aat.filter(o => o.st === 'bad').length, fora = Aat.filter(o => o.fora).length;
-      const faz = at ? new Set(at.map(it => it.faz || it.fazNome)).size : new Set(A.map(o => o.faz)).size, nOS = at ? new Set(at.flatMap(it => it.os)).size : A.length;
+      const faz = new Set(Aat.map(o => o.faz)).size, nOS = Aat.length; // só OS emitidas a partir do início (L já vem filtrada)
       const haH = sum(Ahi.map(o => o.ha)), voH = sum(Ahi.map(o => Math.min(o.inf, o.ha)));
       const ic = nm == null ? 'fa-circle-question' : /drone/i.test(nm) ? 'fa-helicopter' : 'fa-plane-departure', on = S.pista === (nm ?? '__sem');
       return `<button type="button" class="ao-pi${on ? ' is-on' : ''}${nm == null ? ' is-sem' : ''}" data-pista="${esc(nm ?? '__sem')}" style="--i:${i}"><header><i class="fa-solid ${ic}"></i><b>${nm == null ? 'Sem pista' : esc(nm)}</b><span>${nOS} OS · ${faz} faz.</span></header>
         <div class="ao-pi__v"><b>${nf(ha, 0)}</b><small>ha</small><em>${pc(ha ? vo / ha : 0)} aplicado</em></div>
         <div class="ao-pi__bar"><i style="--w:${ha ? Math.min(100, vo / ha * 100) : 0}%"></i></div>
-        <footer><span>${nf(vo, 0)} ha aplicados</span>${venc ? `<span class="bad">${venc} vencida${venc > 1 ? 's' : ''}</span>` : ''}${nm == null ? '<span>na FO.SA.21, fora das pistas</span>' : fora ? `<span title="OS da pista que não estão na FO.SA.21: emitidas depois, já fechadas ou número a conferir">${fora} fora da FO.SA.21</span>` : ''}</footer>${hi.length ? `<div class="ao-pi__h"><i class="fa-solid fa-clock-rotate-left"></i>histórico: <b>${hi.length} OS</b> · ${nf(haH, 0)} ha · ${pc(haH ? voH / haH : 0)} aplicado</div>` : ''}</button>`;
+        <footer><span>${nf(vo, 0)} ha aplicados</span>${venc ? `<span class="bad">${venc} vencida${venc > 1 ? 's' : ''}</span>` : ''}${nm == null ? '<span>na FO.SA.21, fora das pistas</span>' : fora ? `<span title="OS da pista que não estão na FO.SA.21: emitidas depois, já fechadas ou número a conferir">${fora} fora da FO.SA.21</span>` : ''}</footer>${Ahi.length ? `<div class="ao-pi__h"><i class="fa-solid fa-clock-rotate-left"></i>histórico: <b>${Ahi.length} OS</b> · ${nf(haH, 0)} ha · ${pc(haH ? voH / haH : 0)} aplicado</div>` : ''}</button>`;
     }).join('');
     el.innerHTML = cards;
     U.cascata(el);
@@ -228,7 +232,7 @@ window.AviOS = (function () {
   function tudo() {
     if (!D || !D.os) return;
     const X = lista();
-    $('#aoData').textContent = `FO.SA.21 · posição de ${U.dBRa(X.h)}`;
+    $('#aoData').textContent = `FO.SA.21 · posição de ${U.dBRa(X.h)} · OS emitidas a partir de ${U.dBR(INICIO)}`;
     pKpis(X); pPrazo(X); pOps(X); pIdade(X); pPistas(X); pTab(X);
   }
   const visivel = () => { const pg = $('.page[data-p="avi"]'); return pg && pg.classList.contains('is-on'); };
