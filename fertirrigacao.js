@@ -7,7 +7,7 @@
    ========================================================================= */
 window.Fertirrigacao = (function () {
   'use strict';
-  const VERSAO = 3;
+  const VERSAO = 4;
   const ARQ = 'fertirrigacao.json';
   const SAFRA_INI = '2026-04-01';
   const TU = ['A', 'B', 'C'];
@@ -226,7 +226,7 @@ window.Fertirrigacao = (function () {
     const el = $('#resKpis');
     el.innerHTML = [
       kpi({ t: `Cota do dia · ${dBR(c0.data)}`, ic: 'fa-bullseye', v: pot, dec: 1, un: 'ha', sub: 'potencial ha/dia do dimensionamento' }),
-      kpi({ t: 'Capacidade de aplicação', ic: 'fa-flag-checkered', v: pos, dec: 1, un: 'ha', sub: `<b>${pc(pot ? pos / pot : null, 1)}</b> da cota${pot - pos > .05 ? ` · faltam ${nf(pot - pos, 1)} ha` : ''}`, st: st(pot ? pos / pot : null), bar: pot ? pos / pot : null }),
+      kpi({ t: 'Potencial de aplicação', ic: 'fa-flag-checkered', v: pos, dec: 1, un: 'ha', sub: `<b>${pc(pot ? pos / pot : null, 1)}</b> da cota${pot - pos > .05 ? ` · faltam ${nf(pot - pos, 1)} ha` : ''}`, st: st(pot ? pos / pot : null), bar: pot ? pos / pot : null }),
       kpi({ t: `Cota do dia anterior · ${dBR(d1)}`, ic: 'fa-calendar-minus', v: s1.meta, dec: 1, un: 'ha', sub: s1.meta == null ? 'sem cota gravada' : 'cota gravada do dia' }),
       kpi({ t: `Realizado · ${dBR(d1)}`, ic: 'fa-droplet', v: s1.real, dec: 1, un: 'ha', sub: dl == null ? '' : `<span class="d ${dl >= 0 ? 'up' : 'dn'}">${dl >= 0 ? '▲' : '▼'} ${pc(Math.abs(dl))}</span> vs média de 7 dias (${nf(m7, 0)} ha)` }),
       kpi({ t: `Atingimento · ${dBR(d1)}`, ic: 'fa-gauge', v: p1 == null ? null : p1 * 100, dec: 1, un: '%', sub: p1 == null ? 'sem cota gravada' : `diferença de <b>${nfs(s1.real - s1.meta, 1)} ha</b>`, st: st(p1), bar: p1, mk: p1 ? Math.min(1, 1 / Math.max(1, p1)) : null }),
@@ -288,13 +288,13 @@ window.Fertirrigacao = (function () {
     const C = h[S.diaCota] ? h[S.diaCota].frentes : {}, fs = FR.filter(f => C[f]);
     const ic = (n, tot, ico) => Array.from({ length: Math.max(n, tot) }, (_, j) => `<span class="ft-ico ${j < n ? '' : 'falta'}" style="--j:${j}"><i class="fa-solid ${ico}"></i></span>`).join('');
     const lista = $('#cotaFrentes');
-    lista.innerHTML = `<div class="ft-cl ft-cl--head"><span>Frente</span><span>Capacidade × cota (ha/dia)</span><span>Caminhões</span><span>Conjuntos</span></div>` + fs.map(f => {
+    lista.innerHTML = `<div class="ft-cl ft-cl--head"><span>Frente</span><span>Potencial × cota (ha/dia)</span><span>Caminhões</span><span>Conjuntos</span></div>` + fs.map(f => {
       const c = C[f], p = c.potencial ? c.possivel / c.potencial : null;
       const conj = Array.from({ length: Math.max(c.ncConjuntos || 0, c.conjuntosTem || 0) }, (_, j) => { const cls = j < c.frotaTotal ? '' : j < c.conjuntosTem ? 'bv' : 'falta'; return `<span class="ft-ico ${cls}" style="--j:${j}" ${cls === 'bv' ? 'data-tip="Bate-volta campo"' : ''}><i class="fa-solid ${cls === 'bv' ? 'fa-arrows-rotate' : 'fa-trailer'}"></i></span>`; }).join('');
       return `<div class="ft-cl">
         <div class="ft-cl__nm"><b>${nomeF(f)}</b><small>lâmina ${nf(c.lamina)} m³/ha · raio ${nf(c.raio, 1)} km</small></div>
         <div class="ft-bullet"><div class="ft-bullet__trk"><div class="ft-bullet__fill ${p != null && p < .999 ? 'warn' : ''}" data-w="${Math.min(100, (p || 0) * 100)}"></div></div>
-          <div class="ft-bullet__vals"><span>capacidade <b>${nf(c.possivel, 1)}</b></span><span>${p != null && p < .999 ? `<span class="t-warn">faltam ${nf(c.potencial - c.possivel, 1)}</span> · ` : '<span class="t-ok">atinge</span> · '}cota <b>${nf(c.potencial, 1)}</b></span></div></div>
+          <div class="ft-bullet__vals"><span>potencial <b>${nf(c.possivel, 1)}</b></span><span>${p != null && p < .999 ? `<span class="t-warn">faltam ${nf(c.potencial - c.possivel, 1)}</span> · ` : '<span class="t-ok">atinge</span> · '}cota <b>${nf(c.potencial, 1)}</b></span></div></div>
         <div><div class="ft-icons">${ic(c.frotaTotal || 0, c.necFrota || 0, 'fa-truck')}</div><div class="ft-icons-l"><b>${nf(c.frotaTotal)}</b> de <b>${nf(c.necFrota)}</b>${c.necFrota > c.frotaTotal ? ` · <span class="bad">faltam ${nf(c.necFrota - c.frotaTotal)}</span>` : ''}</div></div>
         <div><div class="ft-icons">${conj}</div><div class="ft-icons-l"><b>${nf(c.conjuntosTem)}</b> de <b>${nf(c.ncConjuntos)}</b>${c.bateVolta ? ` · ${nf(c.bateVolta)} bate-volta` : ''}${c.ncConjuntos > c.conjuntosTem ? ` · <span class="bad">faltam ${nf(c.ncConjuntos - c.conjuntosTem)}</span>` : ''}</div></div>
       </div>`;

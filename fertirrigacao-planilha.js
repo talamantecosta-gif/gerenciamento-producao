@@ -10,7 +10,7 @@
    ========================================================================= */
 (function (root) {
   'use strict';
-  const VERSAO = 2;
+  const VERSAO = 3;
   const FRENTES = ['F3', 'F4', 'F5', 'F6'];
 
   const semAc = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -206,15 +206,29 @@
     return out;
   }
 
-  function ler(XLSX, buf) {
+  /** Cota do dia por frente: planilha "Dimensionamento diário.xlsx", aba DIMENSIONAMENTO DIÁRIO
+      (mesmo layout da aba de mesmo nome do Acompanhamento 2026, que deixou de ser usada para a cota). */
+  function lerDim(XLSX, buf) {
+    const wb = XLSX.read(buf instanceof Uint8Array ? buf : new Uint8Array(buf), { type: 'array', cellDates: true });
+    const ws = aba(wb, 'DIMENSIONAMENTO DIÁRIO');
+    if (!ws) throw new Error('A planilha de dimensionamento não tem a aba DIMENSIONAMENTO DIÁRIO');
+    const c = lerCota(ws);
+    if (!c.data) throw new Error('A aba DIMENSIONAMENTO DIÁRIO está sem a data (célula A3)');
+    return { ...c, origem: 'Dimensionamento diário' };
+  }
+
+  /** dimBuf: planilha "Dimensionamento diário" (de onde vem a cota). Sem ela, a cota fica de fora. */
+  function ler(XLSX, buf, dimBuf) {
     const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
     const wb = XLSX.read(u8, { type: 'array', cellDates: true });
-    const falta = ['PAINEL', 'DIMENSIONAMENTO DIÁRIO', 'FECHAMENTO DE TURNO', 'PRODUÇÃO TURNO', 'BASE DE DADOS'].filter(n => !aba(wb, n));
+    const falta = ['PAINEL', 'FECHAMENTO DE TURNO', 'PRODUÇÃO TURNO', 'BASE DE DADOS'].filter(n => !aba(wb, n));
     if (falta.length) throw new Error('A planilha não tem as abas: ' + falta.join(', '));
     const cores = coresAba(XLSX, u8, 'PAINEL');
-    const cota = lerCota(aba(wb, 'DIMENSIONAMENTO DIÁRIO'));
+    const cota = dimBuf ? lerDim(XLSX, dimBuf) : { data: null, frentes: {} };
     const fech = lerFechamento(aba(wb, 'FECHAMENTO DE TURNO'));
-    const painel = { data: cota.data, frentes: lerPainel(aba(wb, 'PAINEL'), cores) };
+    // data do PAINEL: a célula A3 da aba DIMENSIONAMENTO DIÁRIO do próprio Acompanhamento (como antes); senão a da cota
+    const dAc = aba(wb, 'DIMENSIONAMENTO DIÁRIO') ? iso(cel(aba(wb, 'DIMENSIONAMENTO DIÁRIO'), 'A3')) : null;
+    const painel = { data: dAc || cota.data || (fech && fech.data) || null, frentes: lerPainel(aba(wb, 'PAINEL'), cores) };
     const novo = {
       versao: VERSAO, geradoEm: new Date().toISOString(), frentes: FRENTES.slice(),
       painel, cota, fechamento: fech,
@@ -234,9 +248,15 @@
       h.fechamento[d] = { dimensionado: novo.fechamento.dimensionado, turnos: novo.fechamento.turnos };
     }
     if (novo.painel && novo.painel.data) h.painel[novo.painel.data] = novo.painel.frentes;
-    return { ...novo, historico: h };
+    // sem planilha de dimensionamento nesta leitura: a cota em uso continua a última gravada
+    let cota = novo.cota;
+    if (!cota || !cota.data) {
+      const ult = Object.keys(h.cotas).filter(d => h.cotas[d].fonte === 'dimensionamento').sort().pop();
+      cota = ult ? { data: ult, frentes: h.cotas[ult].frentes, origem: (anterior && anterior.cota && anterior.cota.origem) || null } : (anterior && anterior.cota) || { data: null, frentes: {} };
+    }
+    return { ...novo, cota, historico: h };
   }
 
-  const api = { ler, mesclar, motivo, VERSAO };
+  const api = { ler, lerDim, mesclar, motivo, VERSAO };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FertPlanilha = api;
 })(typeof window !== 'undefined' ? window : globalThis);

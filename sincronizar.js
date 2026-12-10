@@ -29,6 +29,7 @@ window.Sincronizar = (function () {
   const PADRAO = { owner: 'talamantecosta-gif', repo: 'gerenciamento-producao', branch: 'main' };
   const CFG_KEY = 'painel-github-producao', CFG_AGR = 'painel-github', SIG_KEY = 'painel-producao-assinaturas';
   const TIPOS = [
+    { tipo: 'dim', rx: /dimensionamento.*\.xls[xm]?$/i, nome: 'Dimensionamento diário (cota do dia)' },
     { tipo: 'fert', rx: /(acompanhamento|fertirriga).*\.xls[xm]$/i, nome: 'Fertirrigação' },
     { tipo: 'pulv', rx: /pulveriza.*\.xls[xm]$/i, nome: 'Pulverização' },
     { tipo: 'avi', rx: /(ciclo.*opera|travicar).*\.xls[xm]?$/i, nome: 'Aviação (TRAVICAR)' },
@@ -100,6 +101,7 @@ window.Sincronizar = (function () {
   /* Vários arquivos podem ter nome parecido (cópias, "Acompanhamento …" de outra área, "(1).xlsx" baixado).
      Para cada tipo, fica o arquivo mais recente que tem as ABAS certas; os outros são ignorados. */
   const ABAS = {
+    dim: n => n.some(x => /^dimensionamento di[aá]rio$/i.test(x.trim())) && !n.some(x => /^painel$/i.test(x.trim())),
     fert: n => n.some(x => /^painel$/i.test(x.trim())) && n.some(x => /produ[cç][aã]o\s*turno/i.test(x)),
     pulv: n => n.some(x => /ioa\s*pulve/i.test(x)) && n.some(x => /^tabelas$/i.test(x.trim())),
     avi: n => n.some(x => /trabalho/i.test(x)), // ou cabeçalho do relatório TRAVICAR (ver cabecalhoAvi)
@@ -315,20 +317,30 @@ window.Sincronizar = (function () {
       // as outras continuam e o que deu certo é publicado; a que falhou mantém o que já estava no painel.
       const falhas = [];
       const etapa = async (nome, fn) => { try { await fn(); } catch (e) { if (e && /token|GitHub/.test(e.message || '')) throw e; falhas.push(nome); log(`${nome}: não consegui atualizar (${esc((e && e.message) || e)}). O painel mantém o que já estava publicado.`, 'bad'); } };
-      // fertirrigação
-      if (achados.fert) await etapa('Fertirrigação', async () => {
-        const f = achados.fert.f, sig = `${f.name}|${f.lastModified}|${FertPlanilha.VERSAO}|${Fertirrigacao.VERSAO}`;
+      // fertirrigação (Acompanhamento 2026) + cota do dia (Dimensionamento diário)
+      if (achados.fert || achados.dim) await etapa('Fertirrigação', async () => {
+        const f = achados.fert && achados.fert.f, fd = achados.dim && achados.dim.f;
+        const sig = `${f ? f.name + '|' + f.lastModified : '-'}|${fd ? fd.name + '|' + fd.lastModified : '-'}|${FertPlanilha.VERSAO}|${Fertirrigacao.VERSAO}`;
         let anterior = null;
         if (c && c.token) { try { const b = await lerRepoBruto(c, ARQ); anterior = b ? (await Acesso.readJson(b)).data : null; } catch (e) { if (/token/.test(e.message)) throw e; } }
         if (!anterior) anterior = Fertirrigacao.dados || await (async () => { const b = await lerSite(ARQ); return b ? (await Acesso.readJson(b)).data : null; })();
-        if (anterior && anterior.fonteSig === sig) semMudanca('Fertirrigação', f);
+        if (anterior && anterior.fonteSig === sig) semMudanca('Fertirrigação', f || fd);
         else {
-          log('Lendo a planilha de fertirrigação…');
           const X = await carregaXlsx();
-          const novo = FertPlanilha.ler(X, await f.arrayBuffer());
-          const final = FertPlanilha.mesclar(anterior, novo); final.fonte = f.name; final.fonteSig = sig;
+          const dimBuf = fd ? await fd.arrayBuffer() : null;
+          let final;
+          if (f) {
+            log('Lendo a planilha de fertirrigação…');
+            final = FertPlanilha.mesclar(anterior, FertPlanilha.ler(X, await f.arrayBuffer(), dimBuf));
+          } else {
+            // só o dimensionamento mudou: troca a cota e mantém o resto do que já estava publicado
+            if (!anterior) throw new Error('falta a planilha Acompanhamento 2026 para montar a fertirrigação pela primeira vez');
+            final = FertPlanilha.mesclar(anterior, { ...anterior, cota: FertPlanilha.lerDim(X, dimBuf), painel: null, fechamento: null });
+          }
+          final.fonte = [f && f.name, fd && fd.name].filter(Boolean).join(' + '); final.fonteSig = sig;
           arquivos.push({ path: ARQ, content: JSON.stringify(await Acesso.encryptJson(final)), dados: final });
-          log(`Fertirrigação: cota do dia ${final.cota.data.split('-').reverse().join('/')} gravada · ${Object.keys(final.historico.cotas).length} dia(s) de cota no histórico.`, 'ok');
+          if (!fd) log('Fertirrigação: não encontrei a planilha <b>Dimensionamento diário</b> nas pastas — a cota do dia continua a última publicada.', 'bad');
+          log(`Fertirrigação: ${fd ? `cota do dia ${final.cota.data.split('-').reverse().join('/')} (Dimensionamento diário) gravada · ` : ''}${Object.keys(final.historico.cotas).length} dia(s) de cota no histórico.`, 'ok');
         }
       });
       // pulverização
