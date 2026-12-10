@@ -10,7 +10,7 @@
    ========================================================================= */
 (function (root) {
   'use strict';
-  const VERSAO = 3;
+  const VERSAO = 4;
   const FRENTES = ['F3', 'F4', 'F5', 'F6'];
 
   const semAc = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -199,12 +199,35 @@
     const out = [];
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i], d = iso(r[0]); if (!d || !r[1]) continue;
-      const of = []; txt(r[10]).split('/').forEach(p => { const m = motivo(p); if (m && !of.includes(m)) of.push(m); });
+      const of = []; txt(r[10]).replace(/\(\s*\d+[.,]?\d*\s*%\s*\)/g, '').split('/').forEach(p => { const m = motivo(p); if (m && !of.includes(m)) of.push(m); });
       const vel = num(r[7]);
       out.push({ d, f: frente(r[1]), t: txt(r[2]).toUpperCase(), prod: frac(r[3]), manut: frac(r[4]), ins: frac(r[5]), motor: frac(r[6]), vel: vel > 0 && vel <= 15 ? vel : null, pil: frac(r[8]), ofTxt: txt(r[10]), of });
     }
     return out;
   }
+
+  /** Planilha "Fechamento Turno.xlsm", aba BASE DE DADOS APLICADORES (preenchida automática do SGPA).
+      Mesmas colunas da antiga BASE DE DADOS do Acompanhamento + Eficiência Operacional (coluna H);
+      os ofensores vêm com o % de cada um ("Aguardando mecânico (44%) / …"). */
+  const SG_KEY = s => s.d + '|' + s.f + '|' + s.t;
+  function lerFTurno(XLSX, buf) {
+    const wb = XLSX.read(buf instanceof Uint8Array ? buf : new Uint8Array(buf), { type: 'array', cellDates: true });
+    const ws = aba(wb, 'BASE DE DADOS APLICADORES');
+    if (!ws) throw new Error('A planilha Fechamento Turno não tem a aba BASE DE DADOS APLICADORES');
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+    const cab = (rows[0] || []).map(semAc), col = (rx, pad) => { const i = cab.findIndex(c => rx.test(c)); return i >= 0 ? i : pad; };
+    const C = { d: col(/^data/, 0), f: col(/^frente/, 1), t: col(/^turno/, 2), prod: col(/^produtiv/, 3), manut: col(/^manut/, 4), ins: col(/insumo/, 5), motor: col(/motor/, 6), efop: col(/operacional/, 7), vel: col(/^velocid/, 8), pil: col(/piloto/, 9), of: col(/^ofensor/, 10) };
+    const out = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i], d = iso(r[C.d]); if (!d || !r[C.f]) continue;
+      const of = []; txt(r[C.of]).replace(/\(\s*\d+[.,]?\d*\s*%\s*\)/g, '').split('/').forEach(p => { const m = motivo(p); if (m && !of.includes(m)) of.push(m); });
+      const vel = num(r[C.vel]);
+      out.push({ d, f: frente(r[C.f]), t: txt(r[C.t]).toUpperCase(), prod: frac(r[C.prod]), manut: frac(r[C.manut]), ins: frac(r[C.ins]), motor: frac(r[C.motor]), efop: frac(r[C.efop]), vel: vel > 0 && vel <= 15 ? vel : null, pil: frac(r[C.pil]), ofTxt: txt(r[C.of]), of, fonte: 'ft' });
+    }
+    return out;
+  }
+  /** junta listas de turnos SGPA: a que vem depois vence no mesmo dia/frente/turno */
+  const juntaSg = (...ls) => { const m = new Map(); ls.forEach(l => (l || []).forEach(s => m.set(SG_KEY(s), s))); return [...m.values()].sort((a, b) => a.d.localeCompare(b.d) || a.f.localeCompare(b.f) || a.t.localeCompare(b.t)); };
 
   /** Cota do dia por frente: planilha "Dimensionamento diário.xlsx", aba DIMENSIONAMENTO DIÁRIO
       (mesmo layout da aba de mesmo nome do Acompanhamento 2026, que deixou de ser usada para a cota). */
@@ -218,10 +241,10 @@
   }
 
   /** dimBuf: planilha "Dimensionamento diário" (de onde vem a cota). Sem ela, a cota fica de fora. */
-  function ler(XLSX, buf, dimBuf) {
+  function ler(XLSX, buf, dimBuf, ftBuf) {
     const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
     const wb = XLSX.read(u8, { type: 'array', cellDates: true });
-    const falta = ['PAINEL', 'FECHAMENTO DE TURNO', 'PRODUÇÃO TURNO', 'BASE DE DADOS'].filter(n => !aba(wb, n));
+    const falta = ['PAINEL', 'FECHAMENTO DE TURNO', 'PRODUÇÃO TURNO'].filter(n => !aba(wb, n));
     if (falta.length) throw new Error('A planilha não tem as abas: ' + falta.join(', '));
     const cores = coresAba(XLSX, u8, 'PAINEL');
     const cota = dimBuf ? lerDim(XLSX, dimBuf) : { data: null, frentes: {} };
@@ -232,7 +255,8 @@
     const novo = {
       versao: VERSAO, geradoEm: new Date().toISOString(), frentes: FRENTES.slice(),
       painel, cota, fechamento: fech,
-      producao: lerProducao(aba(wb, 'PRODUÇÃO TURNO'), XLSX), sgpa: lerSgpa(aba(wb, 'BASE DE DADOS'), XLSX),
+      producao: lerProducao(aba(wb, 'PRODUÇÃO TURNO'), XLSX), // variáveis online: Fechamento Turno (novo) por cima da antiga BASE DE DADOS do Acompanhamento
+      sgpa: juntaSg(aba(wb, 'BASE DE DADOS') ? lerSgpa(aba(wb, 'BASE DE DADOS'), XLSX) : [], ftBuf ? lerFTurno(XLSX, ftBuf) : []),
       historico: { cotas: {}, painel: {}, fechamento: {} },
     };
     return mesclar(null, novo);
@@ -254,9 +278,11 @@
       const ult = Object.keys(h.cotas).filter(d => h.cotas[d].fonte === 'dimensionamento').sort().pop();
       cota = ult ? { data: ult, frentes: h.cotas[ult].frentes, origem: (anterior && anterior.cota && anterior.cota.origem) || null } : (anterior && anterior.cota) || { data: null, frentes: {} };
     }
-    return { ...novo, cota, historico: h };
+    // histórico das variáveis online: o que já estava publicado continua; a leitura nova vence no mesmo turno
+    const sgpa = juntaSg(anterior && anterior.sgpa, novo.sgpa);
+    return { ...novo, cota, sgpa, historico: h };
   }
 
-  const api = { ler, lerDim, mesclar, motivo, VERSAO };
+  const api = { ler, lerDim, lerFTurno, mesclar, motivo, VERSAO };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FertPlanilha = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -236,7 +236,7 @@
 .fc-det { grid-column: 2 / -1; display: flex; gap: 6px; flex-wrap: wrap; margin-top: -2px; font-size: 11.5px; }
 .fc-det span { background: #F3F6F1; border-radius: 6px; padding: 2px 7px; color: var(--text); }
 .fc-det span.of { background: #FBF4E4; color: #7A5A12; }
-.fc-vars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.fc-vars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .fc-var { border: 1px solid var(--hair); border-radius: 14px; padding: 12px 14px; }
 .fc-var small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
 .fc-var b { display: block; font-size: 24px; font-weight: 800; font-stretch: 115%; color: var(--ink); margin: 2px 0 8px; font-variant-numeric: tabular-nums; }
@@ -476,3 +476,8 @@
   .fc-ab__k { flex-wrap: wrap; } .fc-ab__tu { margin-left: 0; width: 100%; } .fc-ab__tu span { flex: 1; }
   .fc-ab__frs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+
+/* 7 indicadores (com Ef. operacional) */
+#sgKpis { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@media (max-width: 1400px) { #sgKpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) { #sgKpis { grid-template-columns: 1fr 1fr; } }

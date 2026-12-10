@@ -7,7 +7,7 @@
    ========================================================================= */
 window.Fertirrigacao = (function () {
   'use strict';
-  const VERSAO = 4;
+  const VERSAO = 5;
   const ARQ = 'fertirrigacao.json';
   const SAFRA_INI = '2026-04-01';
   const TU = ['A', 'B', 'C'];
@@ -17,6 +17,7 @@ window.Fertirrigacao = (function () {
     manut: { nome: 'Manutenção', curto: 'Manutenção', ic: 'fa-screwdriver-wrench', meta: .15, maior: false, pct: true },
     ins: { nome: 'Aguardando insumos', curto: 'Ag. insumos', ic: 'fa-hourglass-half', meta: .06, maior: false, pct: true },
     motor: { nome: 'Eficiência motor', curto: 'Ef. motor', ic: 'fa-gears', meta: .85, maior: true, pct: true },
+    efop: { nome: 'Eficiência operacional', curto: 'Ef. operacional', ic: 'fa-chart-line', meta: null, maior: true, pct: true }, // planilha Fechamento Turno (a partir de 07/12)
     vel: { nome: 'Velocidade de aplicação', curto: 'Velocidade', ic: 'fa-gauge-high', meta: null, maior: true, pct: false, un: 'km/h' },
     pil: { nome: 'Piloto automático', curto: 'Piloto', ic: 'fa-location-crosshairs', meta: null, maior: true, pct: true },
   };
@@ -365,14 +366,14 @@ window.Fertirrigacao = (function () {
       // Dia: turnos A, B, C e acumulado juntos, como o FECHAMENTO DE TURNO da planilha
       const Mt = sum(fs.map(cotaD)), Rt = sum(fs.map(f => realOf(d, f, 'dia')));
       const linT = t => { const ms = fs.map(f => { const m = cotaD(f); return m == null ? null : m / 3; }); const rs = fs.map(f => realOf(d, f, t)); return `<tr><th>Turno ${t}</th>${fs.map((f, i) => `<td>${cel(rs[i], ms[i])}</td>`).join('')}<td class="tt">${cel(sum(rs), sum(ms))}</td></tr>`; };
-      const sgT = t => { const r = D.sgpa.filter(s => s.d === d && s.t === t && fs.includes(s.f)); const a = k => avg(r.map(s => s[k])); const e = hf && hf.turnos[t]; return `<tr><th>Turno ${t}</th><td>${e ? nf(e.aplicadores) : '—'}</td><td>${e ? nf(e.caminhoes) : '—'}</td>${['prod', 'manut', 'ins', 'motor'].map(k => { const v = a(k), s = stInd(k, v); return `<td class="${s ? 't-' + s : ''}">${pc(v)}</td>`; }).join('')}</tr>`; };
+      const sgT = t => { const r = D.sgpa.filter(s => s.d === d && s.t === t && fs.includes(s.f)); const a = k => avg(r.map(s => s[k])); const e = hf && hf.turnos[t]; return `<tr><th>Turno ${t}</th><td>${e ? nf(e.aplicadores) : '—'}</td><td>${e ? nf(e.caminhoes) : '—'}</td>${['prod', 'manut', 'ins', 'motor', 'efop'].map(k => { const v = a(k), s = stInd(k, v); return `<td class="${s ? 't-' + s : ''}">${pc(v)}</td>`; }).join('')}</tr>`; };
       const ofs = fs.map(f => `<tr><th>${nomeF(f)}</th>${TU.map(t => { const s = IX.sg[d + '|' + f + '|' + t]; return `<td>${s && s.of.length ? s.of.map(o => `<span>${esc(o)}</span>`).join('') : '—'}</td>`; }).join('')}</tr>`).join('');
       card.innerHTML = cab('Fechamento do dia', semana(d)) + hero(Rt, Mt, 'Cota do dia') + `
         <div class="fc-sec"><h4>Realizado / cota por turno (ha)</h4>
           <table class="fc-mx"><thead><tr><th></th>${fs.map(f => `<th>${nomeF(f)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${TU.map(linT).join('')}
           <tr class="acum"><th>Acumulado</th>${fs.map(f => `<td>${cel(realOf(d, f, 'dia'), cotaD(f))}</td>`).join('')}<td class="tt">${cel(Rt, Mt)}</td></tr></tbody></table></div>
         <div class="fc-sec"><h4>Equipe e variáveis online por turno</h4>
-          <table class="fc-mx fc-mx--v"><thead><tr><th></th><th>Aplic.</th><th>Caminh.</th><th>Produtivo</th><th>Manutenção</th><th>Ag. insumos</th><th>Ef. motor</th></tr></thead><tbody>${TU.map(sgT).join('')}</tbody></table></div>
+          <table class="fc-mx fc-mx--v"><thead><tr><th></th><th>Aplic.</th><th>Caminh.</th><th>Produtivo</th><th>Manutenção</th><th>Ag. insumos</th><th>Ef. motor</th><th>Ef. oper.</th></tr></thead><tbody>${TU.map(sgT).join('')}</tbody></table></div>
         ${abastSec(d, 'dia', fs)}
         <div class="fc-sec"><h4>Ofensores</h4><table class="fc-mx fc-mx--of"><thead><tr><th></th>${TU.map(t => `<th>Turno ${t}</th>`).join('')}</tr></thead><tbody>${ofs}</tbody></table></div>`;
     } else {
@@ -380,13 +381,13 @@ window.Fertirrigacao = (function () {
       const R = sum(linhas.map(l => l.r)), M = sum(linhas.map(l => l.m));
       const ate = TU.slice(0, TU.indexOf(T) + 1), sgT = D.sgpa.filter(s => s.d === d && s.t === T && fs.includes(s.f));
       const mx = Math.max(1, ...linhas.map(l => Math.max(l.r, l.m || 0))) * 1.08;
-      const vv = k => { const v = avg(sgT.map(s => s[k])), s = stInd(k, v), c = IND[k]; return `<div class="fc-var"><small>${c.curto}</small><b class="${s ? 't-' + s : ''}">${pc(v)}</b><div class="trk"><i style="--w:${Math.min(100, (v || 0) * 100)}%;background:${s ? COR[s] : '#3C7A35'}"></i><span class="mt" style="left:calc(${c.meta * 100}% - 1px)"></span></div></div>`; };
+      const vv = k => { const v = avg(sgT.map(s => s[k])), s = stInd(k, v), c = IND[k]; return `<div class="fc-var"><small>${c.curto}</small><b class="${s ? 't-' + s : ''}">${pc(v)}</b><div class="trk"><i style="--w:${Math.min(100, (v || 0) * 100)}%;background:${s ? COR[s] : '#3C7A35'}"></i>${c.meta != null ? `<span class="mt" style="left:calc(${c.meta * 100}% - 1px)"></span>` : ''}</div></div>`; };
       const acR = sum(fs.map(f => sum(ate.map(t => realOf(d, f, t))))), acM = sum(fs.map(cotaD));
       card.innerHTML = cab('Fechamento · Turno ' + T, `${semana(d)} · ${{ A: '07h às 15h', B: '15h às 23h', C: '23h às 07h' }[T]}`) + hero(R, M, 'Cota do turno', hf && hf.turnos[T]) + `
         <div class="fc-sec"><h4>Por frente</h4>
           ${linhas.map((l, i) => { const q = l.m ? l.r / l.m : null, s = l.sg; return `<div class="fc-fr"><div class="nm">${nomeF(l.f)}<small>${esc((PN[l.f] || {}).fazenda || '')}</small></div><div class="fc-trk"><i style="--w:${l.r / mx * 100}%;--i:${i};background:${COR[st(q)]}"></i>${l.m ? `<span class="mt" style="left:calc(${l.m / mx * 100}% - 1px)"></span>` : ''}</div><div class="vl"><b>${nf(l.r, 1)}</b>/${nf(l.m, 1)}</div>${pill(q)}<div class="fc-det">${s && s.vel != null ? `<span>${nf(s.vel, 1)} km/h</span>` : ''}${s && s.pil != null ? `<span>piloto ${pc(s.pil)}</span>` : ''}${s && s.ofTxt ? `<span class="of">${esc(s.ofTxt)}</span>` : ''}</div></div>`; }).join('')}
         </div>
-        <div class="fc-sec"><h4>Variáveis online</h4><div class="fc-vars">${vv('prod')}${vv('manut')}${vv('ins')}${vv('motor')}</div></div>
+        <div class="fc-sec"><h4>Variáveis online</h4><div class="fc-vars">${vv('prod')}${vv('manut')}${vv('ins')}${vv('motor')}${vv('efop')}</div></div>
         ${abastSec(d, T, fs)}
         <div class="fc-sec"><h4>Acumulado do dia${ate.length > 1 ? ' · turnos ' + ate.join(' + ') : ''}</h4>
           <table class="fc-mx"><thead><tr>${fs.map(f => `<th>${nomeF(f)}</th>`).join('')}<th>Total</th></tr></thead><tbody><tr>${fs.map(f => `<td>${cel(sum(ate.map(t => realOf(d, f, t))), cotaD(f))}</td>`).join('')}<td class="tt">${cel(acR, acM)}</td></tr></tbody></table>
