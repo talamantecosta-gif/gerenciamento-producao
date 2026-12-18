@@ -16,7 +16,7 @@
    ========================================================================= */
 (function (root) {
   'use strict';
-  const VERSAO = 3; // 3: não guarda mais o nome de quem informou (LGPD)
+  const VERSAO = 4; // 3: não guarda mais o nome de quem informou (LGPD)
   const META_HA_DIA = 150;          // meta da frente de pulverização (total do dia)
   const TOL_AREA = .10;             // OS: realizado acima de 110% da área → verificar
   const IDADE_MAX = 7;              // OS em aberto há mais de 7 dias → alerta
@@ -175,7 +175,9 @@
   function ler(XLSX, buf) {
     const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
     const wb = XLSX.read(u8, { type: 'array', cellDates: false });
-    const falta = ['TABELAS', 'IOA PULVE', 'Qualidade da Aplicação', 'Ordem de Serviço'].filter(n => !aba(wb, n));
+    // a aba de produção já se chamou "IOA PULVE"; desde 17/12/2026 é "PULVE"
+    const abaProd = aba(wb, 'PULVE') || aba(wb, 'IOA PULVE');
+    const falta = ['TABELAS', 'Qualidade da Aplicação', 'Ordem de Serviço'].filter(n => !aba(wb, n)).concat(abaProd ? [] : ['PULVE (produção)']);
     if (falta.length) throw new Error('A planilha não tem as abas: ' + falta.join(', '));
     const cad = lerCadastros(XLSX, aba(wb, 'Fazendas')), P = lerParametros(aba(wb, 'PARAMETRO')), M = lerMatriz(XLSX, aba(wb, 'BASE QUALIDADE'));
     const hoje = iso(cel(aba(wb, 'Nível Caminhões'), 'B3')) || iso(cel(aba(wb, 'PAINEL GERENCIAL'), 'C3')) || new Date().toISOString().slice(0, 10);
@@ -185,7 +187,7 @@
       versao: VERSAO, geradoEm: new Date().toISOString(),
       parametros: { ...P, metaHaDia: META_HA_DIA, tolArea: TOL_AREA, idadeMax: IDADE_MAX }, matriz: M,
       status, nivel,
-      producao: lerProducao(XLSX, aba(wb, 'IOA PULVE'), cad),
+      producao: lerProducao(XLSX, abaProd, cad),
       qualidade: lerQualidade(XLSX, aba(wb, 'Qualidade da Aplicação'), M, P, cad),
       os: lerOS(XLSX, aba(wb, 'Ordem de Serviço'), P, cad),
       historico: { status: {}, nivel: {} },
