@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="layout.css?v=20261202a">
   <link rel="stylesheet" href="fertirrigacao.css?v=20261210b">
   <link rel="stylesheet" href="pulverizacao.css?v=20261202a">
-  <link rel="stylesheet" href="aviacao.css?v=20261202a">
+  <link rel="stylesheet" href="aviacao.css?v=20261217a">
   <link rel="stylesheet" href="preparo.css?v=20261202a">
 </head>
 <body class="auth-locked lay">
@@ -264,7 +264,7 @@
             <article class="card"><header class="card__head"><div><h3>Idade da cana na aplicação</h3><p class="os-dica">área por meses desde a última colheita do talhão</p></div></header><div id="aoIdade"></div></article>
             <article class="card"><header class="card__head"><div><h3>Área por estágio de corte</h3><p class="os-dica">onde está a carteira aérea</p></div></header><div id="aoEst"></div></article>
           </div>
-          <article class="card" id="aoPistasBox" style="margin-top:14px" hidden><header class="card__head"><div><h3>OS por pista de voo</h3><p class="os-dica">planilha Sequência Aplicação Aérea · % aplicado pelo Informativo Operacional (por fazenda) · clique numa pista para filtrar</p></div></header><div class="ao-pis" id="aoPistas"></div><div class="ao-fz"><div class="ao-fz__h"><h4>Produção por fazenda <span class="av-fonte">– Informativo Operacional</span></h4><span class="pz-sub" id="aoFazN"></span></div><p class="os-dica">o Informativo não tem nº de OS: a produção de aplicação foliar (V0, 1ª, 2ª e 3ª) de cada fazenda é distribuída nas OS da fazenda, da mais nova para a mais antiga, até completar a área de cada uma</p><div class="pz-tab os-tab" id="aoFaz"></div></div></article>
+          <article class="card" id="aoPistasBox" style="margin-top:14px" hidden><header class="card__head"><div><h3>OS por pista de voo</h3><p class="os-dica" id="aoPistasDica">planilha Sequência Aplicação Aérea · % aplicado pelo Informativo Operacional (por fazenda) · clique numa pista para filtrar</p></div></header><div class="ao-pis" id="aoPistas"></div><div class="ao-fz"><div class="ao-fz__h"><h4>Produção por fazenda <span class="av-fonte">– Informativo Operacional</span></h4><span class="pz-sub" id="aoFazN"></span></div><p class="os-dica" id="aoFazDica">o Informativo não tem nº de OS: a produção de aplicação foliar (V0, 1ª, 2ª e 3ª) de cada fazenda é distribuída nas OS da fazenda, da mais nova para a mais antiga, até completar a área de cada uma</p><div class="pz-tab os-tab" id="aoFaz"></div></div></article>
           <article class="card" style="margin-top:14px"><header class="card__head os-lh"><div><h3>Sequência de OS</h3><p class="os-dica">mais recentes primeiro · clique no título de uma coluna para ordenar · clique na linha para ver os detalhes</p></div><div class="os-lh__d"><label class="ao-busca"><i class="fa-solid fa-magnifying-glass"></i><input id="aoBusca" type="search" placeholder="Buscar OS, fazenda, talhão, pista…" aria-label="Buscar na lista de OS"></label><span class="pz-sub" id="aoTabN"></span><div class="pv-seg ft-mini" id="aoVer"><span class="ind"></span><button type="button" data-v="abertas">Todas abertas</button><button type="button" data-v="vencidas">Vencidas</button><button type="button" data-v="conferir">Para conferir</button><button type="button" data-v="historico">Histórico</button></div></div></header><div class="pz-tab os-tab" id="aoTab"></div></article>
         </section>
       </div>
@@ -338,12 +338,12 @@
   <script src="fertirrigacao.js?v=20261210b"></script>
   <script src="pulverizacao.js?v=20261202a"></script>
   <script src="aviacao-planilha.js?v=20261202a"></script>
-  <script src="pistaaerea-planilha.js?v=20261202a"></script>
+  <script src="pistaaerea-planilha.js?v=20261218a"></script>
   <script src="osaerea-planilha.js?v=20261202a"></script>
   <script src="aviacao.js?v=20261202a"></script>
-  <script src="aviacao-os.js?v=20261208b"></script>
+  <script src="aviacao-os.js?v=20261218a"></script>
   <script src="preparo-planilha.js?v=20261202a"></script>
   <script src="preparo.js?v=20261202a"></script>
-  <script src="sincronizar.js?v=20261210b"></script>
+  <script src="sincronizar.js?v=20261217a"></script>
 </body>
 </html>

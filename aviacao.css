@@ -147,3 +147,7 @@ th.n .ao-ord { flex-direction: row-reverse; }
 .ao-osl span { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 7px; border-radius: 999px; background: #F3F5F1; font-size: 11px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .ao-osl span em { font-style: normal; font-weight: 600; color: var(--muted); margin-left: 2px; }
 .ao-osl span.mei { background: #E8F0FA; } .ao-osl span.ok { background: var(--ok-bg); color: var(--ok); }
+
+/* sequência por fazenda (formato novo) */
+.ao-osl span.bad { background: #FBE9E7; color: #B3261E; }
+.ao-osl span.nd { background: transparent; border: 1px dashed #C9D0C6; color: var(--muted); font-weight: 600; }

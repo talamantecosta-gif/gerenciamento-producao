@@ -108,7 +108,7 @@ window.Sincronizar = (function () {
     pulv: n => n.some(x => /ioa\s*pulve/i.test(x)) && n.some(x => /^tabelas$/i.test(x.trim())),
     avi: n => n.some(x => /trabalho/i.test(x)), // ou cabeçalho do relatório TRAVICAR (ver cabecalhoAvi)
     prep: n => n.some(x => /^form1$/i.test(x.trim())),
-    pista: n => n.filter(x => /pirapitinga|tupaciguara|caf[eé]|planalto|drone|pista/i.test(x)).length >= 2,
+    pista: n => n.filter(x => /pirapitinga|tupaciguara|cidade|caf[eé]|planalto|drone|pista/i.test(x)).length >= 2,
     osa: n => n.some(x => /^ordem de servi/i.test(x.trim())) && n.some(x => /^fazendas$/i.test(x.trim())),
     herb: n => n.some(x => /^i\s*-\s*locais de produ/i.test(x.trim())) && n.some(x => /^resumo$/i.test(x.trim())),
     abast: () => true, usuarios: () => true,
@@ -441,7 +441,7 @@ window.Sincronizar = (function () {
           const X = await carregaXlsx();
           const final = PistaAereaPlanilha.mesclar(anterior, PistaAereaPlanilha.ler(X, await f.arrayBuffer())); final.fonte = f.name; final.fonteSig = sig;
           arquivos.push({ path: AP2, content: JSON.stringify(await Acesso.encryptJson(final)), pista: final });
-          log(`Sequência aérea: ${final.pistas.map(p => `${p.nome} ${p.itens.length}`).join(' · ')} OS.`, 'ok');
+          log(final.formato === 'fazenda' ? `Sequência aérea (por fazenda): ${final.pistas.map(p => { const a = p.itens.filter(i => !(i.os || []).length && i.ativa !== false); return a.length ? `${p.nome} ${a.length} faz. · ${Math.round(a.reduce((t, i) => t + i.ha, 0))} ha` : ''; }).filter(Boolean).join(' · ')}.` : `Sequência aérea: ${final.pistas.map(p => `${p.nome} ${p.itens.length}`).join(' · ')} OS.`, 'ok');
         }
       });
       // matriz de herbicida (FO.SA.23) → planejamento de herbicidas e OS na página Pulverização
