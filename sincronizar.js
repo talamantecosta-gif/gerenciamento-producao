@@ -105,7 +105,7 @@ window.Sincronizar = (function () {
     dim: n => n.some(x => /^dimensionamento di[aá]rio$/i.test(x.trim())) && !n.some(x => /^painel$/i.test(x.trim())),
     ftur: n => n.some(x => /base de dados aplicadores/i.test(x)),
     fert: n => n.some(x => /^painel$/i.test(x.trim())) && n.some(x => /produ[cç][aã]o\s*turno/i.test(x)),
-    pulv: n => n.some(x => /ioa\s*pulve/i.test(x)) && n.some(x => /^tabelas$/i.test(x.trim())),
+    pulv: n => n.some(x => /^(ioa\s*)?pulve$/i.test(x.trim())) && n.some(x => /^tabelas$/i.test(x.trim())), // aba de produção: "IOA PULVE" (antiga) ou "PULVE"
     avi: n => n.some(x => /trabalho/i.test(x)), // ou cabeçalho do relatório TRAVICAR (ver cabecalhoAvi)
     prep: n => n.some(x => /^form1$/i.test(x.trim())),
     pista: n => n.filter(x => /pirapitinga|tupaciguara|cidade|caf[eé]|planalto|drone|pista/i.test(x)).length >= 2,
@@ -349,7 +349,9 @@ window.Sincronizar = (function () {
       });
       // pulverização
       if (achados.pulv && window.PulvPlanilha) await etapa('Pulverização', async () => {
-        const AP = 'pulverizacao.json', f = achados.pulv.f, sig = `${f.name}|${f.lastModified}|${PulvPlanilha.VERSAO}|${window.Pulverizacao ? Pulverizacao.VERSAO : 0}`;
+        const AP = 'pulverizacao.json', f = achados.pulv.f;
+        log(`Pulverização: usando <b>${esc(achados.pulv.onde || f.name)}</b> (${esc(achados.pulv.pasta || '')}) · salvo em ${new Date(f.lastModified).toLocaleString('pt-BR')}.`);
+        const sig = `${f.name}|${f.lastModified}|${PulvPlanilha.VERSAO}|${window.Pulverizacao ? Pulverizacao.VERSAO : 0}`;
         let anterior = null;
         if (c && c.token) { try { const b = await lerRepoBruto(c, AP); anterior = b ? (await Acesso.readJson(b)).data : null; } catch (e) { if (/token/.test(e.message)) throw e; } }
         if (!anterior) anterior = (window.Pulverizacao && Pulverizacao.dados) || await (async () => { const b = await lerSite(AP); return b ? (await Acesso.readJson(b)).data : null; })();
