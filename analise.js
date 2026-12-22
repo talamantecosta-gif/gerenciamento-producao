@@ -2,38 +2,40 @@
    Página "Análise por equipamento" (prefixo an-)
    Análise do dia anterior (D-1) escrita pela IA a partir do SGPA, publicada em analise.json
    (criptografado) pelo Sincronizar a partir do arquivo "analise_equipamentos_AAAA-MM-DD.json".
-   Três visões: Pulverizador · Calda Pronta · Pulverizador × Calda Pronta (comparativo hora a hora).
+   Visões: Pulverizadores · Calda Pronta · Adubação · Corretivos · Pulverizador × Calda Pronta (hora a hora).
    Novos grupos de equipamentos (preparo etc.) entram como mais um item em "grupos" no arquivo
    e ganham um botão sozinhos.
    window.Analise = { iniciar(dados), definir(dados), aoEntrar(), VERSAO, ARQ }
    ========================================================================= */
 window.Analise = (function () {
   'use strict';
-  const VERSAO = 2, MAX_DIAS = 400, ARQ = 'analise.json';
+  const VERSAO = 3, MAX_DIAS = 400, ARQ = 'analise.json';
   let U, D = null, S = { dia: null, ver: null }, montado = false;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---------- categorias de operação (cor da timeline) ---------- */
   const CAT = [
-    ['ins', 'Aguardando insumos', '#C62828', /AGUARDANDO INS/],
+    ['ins', 'Aguardando insumos / carregamento', '#C62828', /AGUARDANDO (CARREGAMENTO DE )?INS/],
     ['agp', 'Aguardando pulverizador', '#E67E22', /AGUARDANDO PUL/],
     ['opr', 'Falta operador', '#C9A227', /FALTA OPERADOR/],
-    ['prod', 'Aplicando / abastecendo o pulverizador', '#3D7A3A', /APLICACAO|CATACAO|MANOBRA|DESLOCAMENTO (CARREGADO|VAZIO) CALDA/],
-    ['calda', 'Calda: carregar, preparar, agitar, água', '#2A6FB0', /ABASTECIMENTO DE CALDA|CARREGANDO INS|PREPARO|AGITANDO|ABASTECIMENTO DE AGUA/],
-    ['man', 'Bicos, regulagem, manutenção', '#7A4FA0', /DESOBSTRU|REGULAGEM|CALIBRANDO|LAVA|MANUT|MECAN|BORRACH/],
+    ['prod', 'Em operação', '#3D7A3A', /APLICACAO|CATACAO|ADUBACAO|GRADE|APOIO|MANOBRA|DESLOCAMENTO (CARREGADO|VAZIO) CALDA/],
+    ['calda', 'Carregamento e preparo', '#2A6FB0', /ABASTECIMENTO DE CALDA|CARREG(ANDO)? INS|PREPARO|AGITANDO|ABASTECIMENTO DE AGUA/],
+    ['man', 'Manutenção, regulagem e bicos', '#7A4FA0', /DESOBSTRU|REGULAGEM|CALIBRANDO|LAVA|MANUT|MECAN|BORRACH/],
     ['desl', 'Deslocamento / mudança de área', '#5B9A8B', /DESLOCAMENTO|MUDANCA/],
-    ['pausa', 'Refeição, check list, troca de turno', '#B0BEC5', /REFEI|CHECK|TROCA|SEM APONT/],
+    ['ges', 'Aguardando ordens, área ou pátio', '#8D6E63', /ORDENS|FALTA DE AREA|PATIO/],
+    ['pausa', 'Refeição, abastecimento e pausas', '#B0BEC5', /REFEI|CHECK|TROCA|SEM APONT|BANHEIRO|COMBUSTIVEL/],
     ['clima', 'Fatores climáticos', '#90A4AE', /SOLO|CHUVA|CLIM|INCEND/],
   ];
   const OUTRA = ['out', 'Outras', '#D5DBD3'];
-  const cat = op => CAT.find(c => c[3].test(String(op || '').toUpperCase())) || OUTRA;
+  const semAc = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const cat = op => { const t = semAc(op); return CAT.find(c => c[3].test(t)) || OUTRA; };
   // o SGPA manda as operações em maiúsculas e sem acento: devolve o nome como se escreve
-  const ACENTO = { aplicacao: 'aplicação', mudanca: 'mudança', area: 'área', desobstrucao: 'desobstrução', catacao: 'catação', quimica: 'química', pulverizacao: 'pulverização', agua: 'água', manutencao: 'manutenção', operacao: 'operação', calibracao: 'calibração', regulagem: 'regulagem', tpl: 'TPL', umido: 'úmido', climaticos: 'climáticos', mecanica: 'mecânica', insumos: 'insumos', inseticida: 'inseticida', refeicao: 'refeição' };
-  const opNome = o => { const s = String(o || '').trim(); if (s !== s.toUpperCase()) return s; const t = s.toLowerCase().replace(/[a-zà-ú]+/g, w => ACENTO[w] || w); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const ACENTO = { aplicacao: 'aplicação', mudanca: 'mudança', area: 'área', desobstrucao: 'desobstrução', catacao: 'catação', quimica: 'química', pulverizacao: 'pulverização', agua: 'água', manutencao: 'manutenção', operacao: 'operação', calibracao: 'calibração', regulagem: 'regulagem', tpl: 'TPL', umido: 'úmido', climaticos: 'climáticos', mecanica: 'mecânica', insumos: 'insumos', inseticida: 'inseticida', refeicao: 'refeição', adubacao: 'adubação', media: 'média', calcario: 'calcário', patio: 'pátio', combustivel: 'combustível', mecanico: 'mecânico', aguard: 'aguardando', lubrif: 'lubrificante', carreg: 'carregamento de', manut: 'manutenção', comput: 'computador', bordo: 'de bordo', qto: '' };
+  const opNome = o => { const s = String(o || '').trim(); if (s !== s.toUpperCase()) return s; const t = s.toLowerCase().replace(/([a-zà-ú]+)\.?/g, (m, w) => w in ACENTO ? ACENTO[w] : m).trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
   const h1 = v => v == null ? '—' : U.nf(v, 1) + ' h';
   const p1 = v => v == null ? '—' : U.nf(v, 1) + '%';
   const st = v => v == null ? '' : v >= 85 ? 'ok' : v >= 70 ? 'warn' : 'bad';
-  const ROT = { pulverizador: 'Pulverizador', calda: 'Calda Pronta' };
+  const ROT = { pulverizador: 'Pulverizador', calda: 'Calda Pronta', adubacao: 'Adubação', corretivo: 'Corretivos' };
 
   /* ---------- dados ---------- */
   const dias = () => Object.keys((D && D.dias) || {}).sort();
@@ -68,7 +70,7 @@ window.Analise = (function () {
   }
 
   /* ---------- cartão de resumo (texto da IA) ---------- */
-  const resumoCard = (txt, tit) => txt ? `<article class="an-res"><i class="fa-solid fa-clipboard-check"></i><div>${tit ? `<b>${U.esc(tit)}</b>` : ''}<p>${U.esc(txt)}</p></div></article>` : '';
+  const resumoCard = (txt, tit, acao) => txt ? `<article class="an-res"><i class="fa-solid fa-clipboard-check"></i><div>${tit ? `<b>${U.esc(tit)}</b>` : ''}<p>${U.esc(txt)}</p>${acao ? `<p class="an-acao"><i class="fa-solid fa-arrow-right"></i>${U.esc(acao)}</p>` : ''}</div></article>` : '';
 
   /* ---------- faixa de 24 h de um equipamento ---------- */
   function faixa(eq, horas, mini) {
@@ -96,7 +98,7 @@ window.Analise = (function () {
       U.kpi({ t: 'Equipamentos analisados', ic: 'fa-tractor', v: k.equip, sub: (g.offline || []).length ? `${g.offline.length} sem dados (offline?)` : 'todos com dados' }),
       U.kpi({ t: 'Horas apontadas', ic: 'fa-clock', v: k.horas, dec: 1, un: 'h', sub: 'soma dos equipamentos' }),
       U.kpi({ t: '% Produtiva', ic: 'fa-seedling', v: k.produtiva, dec: 1, un: '%', bar: (k.produtiva || 0) / 100, sub: 'grupo Produtiva' }),
-      U.kpi({ t: 'Aguardando insumos', ic: 'fa-box-open', v: (k.aguardInsumos || {}).h, dec: 1, un: 'h', st: (k.aguardInsumos || {}).pct >= 10 ? 'bad' : '', sub: `${p1((k.aguardInsumos || {}).pct)} das horas` }),
+      U.kpi({ t: g.id === 'corr' ? 'Aguardando carregamento' : 'Aguardando insumos', ic: 'fa-box-open', v: (k.aguardInsumos || {}).h, dec: 1, un: 'h', st: (k.aguardInsumos || {}).pct >= 10 ? 'bad' : '', sub: `${p1((k.aguardInsumos || {}).pct)} das horas` }),
       U.kpi({ t: 'Eficiência Operacional', ic: 'fa-gauge-high', v: k.efOp, dec: 1, un: '%', bar: (k.efOp || 0) / 100, st: k.efOp == null ? '' : k.efOp >= 60 ? 'ok' : k.efOp >= 40 ? 'warn' : 'bad', sub: 'ponderada pelas horas' }),
       U.kpi({ t: 'Eficiência do Motor', ic: 'fa-gears', v: k.efMotor, dec: 1, un: '%', bar: (k.efMotor || 0) / 100, mk: .85, st: st(k.efMotor), sub: 'referência 85%' }),
       U.kpi({ t: 'Parado com motor ligado', ic: 'fa-temperature-half', v: k.motorParado, dec: 1, un: 'h', sub: 'sem o grupo Produtiva' }),
@@ -118,7 +120,9 @@ window.Analise = (function () {
     const cards = eqs.map((e, i) => {
       const of = e.ofensores || [], mp = e.motorParado || {};
       return `<article class="an-eq" style="--i:${i}">
-        <header><div><b>${U.esc(ROT[e.tipo] || '')} ${U.esc(e.eq)}</b>${e.titulo ? `<span class="ft-tag ${e.status || ''}">${U.esc(e.titulo)}</span>` : ''}</div><span class="an-eq__h">${h1(e.horas)}</span></header>
+        <header><div><b>${U.esc(e.nome || ROT[e.tipo] || '')} ${U.esc(e.eq)}</b>${e.titulo ? `<span class="ft-tag ${e.status || ''}">${U.esc(e.titulo)}</span>` : ''}</div><span class="an-eq__h">${h1(e.horas)}</span></header>
+        ${e.analise ? `<p class="an-txt">${U.esc(e.analise)}</p>` : ''}
+        ${e.acao ? `<p class="an-acao"><i class="fa-solid fa-arrow-right"></i>${U.esc(e.acao)}</p>` : ''}
         <div class="an-tb">
           <span>Eficiência Operacional</span><b class="an-d ${e.efOp == null ? '' : e.efOp >= 60 ? 'ok' : e.efOp >= 40 ? 'warn' : 'bad'}">${p1(e.efOp)}</b>
           <span>Eficiência do Motor</span><b class="an-d ${st(e.efMotor)}">${p1(e.efMotor)}</b>
@@ -132,17 +136,14 @@ window.Analise = (function () {
         <ul class="an-of">${of.slice(0, 4).map(o => `<li><i style="background:${cat(o.op)[2]}"></i><span>${U.esc(opNome(o.op))}</span><b>${U.nf(o.h, 1)} h</b><small>${U.nf(o.pct, 1)}%</small></li>`).join('')}</ul>
         ${(e.vel || []).length ? `<div class="an-sub"><i class="fa-solid fa-gauge"></i>Velocidade média</div><div class="an-vel">${e.vel.map(v => `<span>${U.esc(opNome(v.op))} <b>${U.nf(v.vel, 1)} km/h</b></span>`).join('')}</div>` : ''}
         ${(mp.ops || []).length ? `<div class="an-sub"><i class="fa-solid fa-temperature-half"></i>Motor ligado parado</div><div class="an-vel">${mp.ops.map(o => `<span>${U.esc(opNome(o.op))} <b>${U.nf(o.h, 1)} h</b></span>`).join('')}</div>` : ''}
-        ${e.analise ? `<p class="an-txt">${U.esc(e.analise)}</p>` : ''}
-        ${e.acao ? `<p class="an-acao"><i class="fa-solid fa-arrow-right"></i>${U.esc(e.acao)}</p>` : ''}
       </article>`;
-    }).join('') + (g.offline || []).map(o => `<article class="an-eq an-eq--off"><header><div><b>${U.esc(ROT[g.tipo] || '')} ${U.esc(o.eq)}</b><span class="ft-tag">Possivelmente offline</span></div></header><p class="an-txt">Fora da análise: ${U.esc(o.motivo)}. Confirmar se operou e, se sim, verificar a conectividade.</p></article>`).join('');
-    el.innerHTML = `${resumoCard(g.resumo, g.titulo)}
+    }).join('') + (g.offline || []).map(o => `<article class="an-eq an-eq--off"><header><div><b>${U.esc(o.nome || ROT[g.tipo] || '')} ${U.esc(o.eq)}</b><span class="ft-tag">Possivelmente offline</span></div></header><p class="an-txt">Fora da análise: ${U.esc(o.motivo)}. Verificar a conexão, caso tenha operado.</p></article>`).join('');
+    el.innerHTML = `${resumoCard(g.resumo, g.titulo, g.acao)}
       <div class="ft-k8 an-k" id="anKpis">${kp}</div>
       ${frota}${efHora}
       <div class="section__head an-sh"><h2><i class="fa-solid fa-list-check"></i>Análise por equipamento</h2><span class="pz-sub">${eqs.length} com dados${(g.offline || []).length ? ` · ${g.offline.length} sem dados` : ''}</span></div>
       ${legenda(catsUsadas(eqs))}
-      <div class="an-eqs">${cards}</div>
-      ${g.acao ? `<p class="an-acao an-acao--g"><i class="fa-solid fa-arrow-right"></i><b>Ação da frota:</b> ${U.esc(g.acao)}</p>` : ''}`;
+      <div class="an-eqs">${cards}</div>`;
     U.cascata($('#anKpis')); U.animar($('#anKpis')); U.cascata($('.an-eqs', el));
   }
 
@@ -173,7 +174,7 @@ window.Analise = (function () {
         <header><i class="fa-solid ${n[1]}"></i><b>${U.esc(x.titulo)}</b></header>
         <div class="an-ach__h">${x.faixas.map(f => `<span>${f}</span>`).join('')}<small>${x.horas.length} h</small></div>
         ${x.texto ? `<p>${U.esc(x.texto)}</p>` : ''}
-        ${(x.contexto || []).length ? `<p class="an-ach__c">Pulverizadores nesses horários: ${x.contexto.map(U.esc).join(', ')}</p>` : ''}
+        ${(x.contexto || []).length ? `<p class="an-ach__c">Pulverizadores nesses horários: ${x.contexto.map(o => U.esc(opNome(o))).join(', ')}</p>` : ''}
         <p class="an-ach__e">${x.eqs.map(e => `<span>${U.esc(e)}</span>`).join('')}</p>
         ${x.acao ? `<p class="an-acao"><i class="fa-solid fa-arrow-right"></i>${U.esc(x.acao)}</p>` : ''}
       </button>`; }).join('') || '<div class="ft-vazio">Nenhum desencontro entre pulverizador e Calda Pronta no dia.</div>'}</div>`;
@@ -183,7 +184,7 @@ window.Analise = (function () {
 
   function corpo() {
     const el = $('#anCorpo'), a = A();
-    $('#anResGeral').innerHTML = a ? resumoCard(a.resumo, 'Resumo do dia') : '';
+    $('#anResGeral').innerHTML = '';
     if (!a && dias().length) {
       const ds = dias(), ant = ds.filter(d => d < S.dia).pop(), prox = ds.find(d => d > S.dia);
       el.innerHTML = `<div class="ft-vazio">Não há análise publicada em ${U.dBRa(S.dia)}.<div class="an-perto">${[ant, prox].filter(Boolean).map(d => `<button type="button" data-d="${d}">Ver ${U.dBRa(d)}</button>`).join('')}</div></div>`;

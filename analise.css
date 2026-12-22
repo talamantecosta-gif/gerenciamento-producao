@@ -108,8 +108,10 @@
 @media (max-width: 820px) {
   .an-eqs, .an-fr, .an-achs { grid-template-columns: 1fr; }
   .an-gl { grid-template-columns: 64px minmax(0, 1fr); gap: 6px; }
-  .an-top .pv-seg { overflow-x: auto; max-width: 100%; }
+  .an-top .pv-seg { overflow-x: auto; max-width: 100%; justify-content: flex-start; scrollbar-width: none; }
+  .an-top .pv-seg button { flex: 0 0 auto; white-space: nowrap; }
 }
+.an-eq .an-tb { margin-top: 12px; }
 @media print { .an-eq, .an-ach { animation: none; box-shadow: none; } }
 
 /* filtro de data / histórico */

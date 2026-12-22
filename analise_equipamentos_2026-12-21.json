@@ -1,17 +1,17 @@
 {
  "versao": 1,
  "data": "2026-12-21",
- "geradoEm": "2026-12-22T09:03:50-03:00",
+ "geradoEm": "2026-12-22T09:49:44-03:00",
  "fonte": "Solinftec SGPA — Relatório de Variáveis Operacionais (COA)",
- "resumo": "Os pulverizadores ficaram 32,7% do tempo em operação produtiva e a Calda Pronta 23,7%. A maior perda nas duas frotas foi Aguardando Insumos (8,0 h nos pulverizadores e 7,2 h na Calda Pronta), concentrada das 11h às 16h, quando pulverizador e calda esperaram insumo ao mesmo tempo. À noite sobrou calda: das 18h às 23h havia Calda Pronta aguardando pulverizador enquanto só 2 pulverizadores aplicavam. O 10059 não mandou dados no dia e ficou fora da análise.",
+ "resumo": "",
  "grupos": [
   {
    "id": "pulv",
    "nome": "Pulverizadores",
    "tipo": "pulverizador",
-   "titulo": "Insumo e bicos travaram a frota",
-   "resumo": "Só o 10132 e o 10157 aplicaram (6,3 h de aplicação). O 10095 passou o dia entre Aguardando Insumos (4,6 h) e desobstrução de bicos e sistema (2,9 h), sem aplicar. A aplicação se concentrou das 19h às 23h.",
-   "acao": "Garantir insumo no início do turno e checar bicos e filtros do 10095 antes de liberar o equipamento.",
+   "titulo": "Falta de insumos foi a principal perda",
+   "resumo": "A frota aguardou insumos por 8,0 h, principalmente das 11h às 16h. A aplicação só ganhou ritmo à noite.",
+   "acao": "Garantir insumos disponíveis no início do turno.",
    "kpis": {
     "equip": 3,
     "horas": 39.1,
@@ -207,15 +207,17 @@
    "offline": [
     {
      "eq": "10059",
+     "nome": "",
      "motivo": "sem apontamento no dia"
     }
    ],
    "equipamentos": [
     {
      "eq": "10132",
+     "nome": "",
      "tipo": "pulverizador",
      "status": "ok",
-     "titulo": "Melhor pulverizador do dia",
+     "titulo": "Melhor resultado do dia",
      "horas": 15.9,
      "efOp": 74.0,
      "efMotor": 94.5,
@@ -678,14 +680,15 @@
        ]
       }
      ],
-     "analise": "Aplicou 3,8 h a 14,8 km/h, com 74% de Eficiência Operacional e 94,5% de Eficiência do Motor. Perdeu 2,3 h em Mudança de Área, 1,5 h dela parada com motor ligado. A aplicação rendeu mais à noite, das 18h às 22h.",
-     "acao": "Conferir com a liderança por que a mudança de área ficou parada com motor ligado."
+     "analise": "Aplicou por 3,8 h. A principal perda foi a mudança de área, com 1,5 h parado e motor ligado.",
+     "acao": "Desligar o motor nas esperas durante a mudança de área."
     },
     {
      "eq": "10157",
+     "nome": "",
      "tipo": "pulverizador",
      "status": "warn",
-     "titulo": "Falta de operador à tarde",
+     "titulo": "Falta de operador",
      "horas": 15.2,
      "efOp": 49.0,
      "efMotor": 92.6,
@@ -1073,14 +1076,15 @@
        ]
       }
      ],
-     "analise": "Ficou 2,8 h em Falta Operador, das 15h às 17h, e 2,3 h Aguardando Insumos, às 09h e às 14h. Aplicou 2,5 h a 17,1 km/h, acima dos outros. Só voltou a aplicar com regularidade a partir das 19h.",
-     "acao": "Cobrir a falta de operador da tarde e conferir a velocidade de aplicação com a recomendação da calda."
+     "analise": "Ficou sem operador das 15h às 17h. Só retomou a aplicação com regularidade às 19h.",
+     "acao": "Definir cobertura de operador para a tarde."
     },
     {
      "eq": "10095",
+     "nome": "",
      "tipo": "pulverizador",
      "status": "bad",
-     "titulo": "Não aplicou no dia",
+     "titulo": "Não aplicou",
      "horas": 7.9,
      "efOp": 4.8,
      "efMotor": 26.9,
@@ -1110,12 +1114,6 @@
        "g": "AUXILIAR",
        "h": 0.38,
        "pct": 4.8
-      },
-      {
-       "op": "REALIZANDO CHECK LIST",
-       "g": "OPERACIONAL",
-       "h": 0.01,
-       "pct": 0.1
       }
      ],
      "vel": [
@@ -1260,8 +1258,8 @@
        ]
       }
      ],
-     "analise": "Das 08h às 10h ficou desobstruindo bico e sistema (2,9 h) e das 11h às 15h Aguardando Insumos (4,6 h). Não teve nenhuma hora de aplicação e a Eficiência do Motor foi de 26,9%. Parou de mandar dados às 16h.",
-     "acao": "Manutenção revisa bicos, filtros e linhas antes do próximo turno."
+     "analise": "Passou a manhã desobstruindo bicos e sistema e depois aguardou insumos. Sem dados após as 16h.",
+     "acao": "Revisar bicos, filtros e linhas antes do próximo turno."
     }
    ]
   },
@@ -1269,9 +1267,9 @@
    "id": "calda",
    "nome": "Calda Pronta",
    "tipo": "calda",
-   "titulo": "Calda sobrando, insumo faltando",
-   "resumo": "A Calda Pronta ficou 7,2 h Aguardando Pulverizador e 7,2 h Aguardando Insumos, contra 1,8 h abastecendo os pulverizadores. O 30171 ficou quase só aguardando insumos das 10h às 16h e parou de mandar dados às 16h.",
-   "acao": "Ajustar o número de caldas ao número de pulverizadores aplicando e resolver o abastecimento de insumos da base.",
+   "titulo": "Espera por insumos e por pulverizador",
+   "resumo": "Foram 7,2 h aguardando insumos durante o dia e 7,2 h aguardando pulverizador, a maior parte à noite.",
+   "acao": "Ajustar a quantidade de caldas aos pulverizadores em aplicação.",
    "kpis": {
     "equip": 3,
     "horas": 41.0,
@@ -1487,9 +1485,10 @@
    "equipamentos": [
     {
      "eq": "30153",
+     "nome": "",
      "tipo": "calda",
      "status": "warn",
-     "titulo": "Calda ativa, mas com espera",
+     "titulo": "Muito tempo agitando calda",
      "horas": 16.3,
      "efOp": 57.3,
      "efMotor": 84.5,
@@ -1847,14 +1846,15 @@
        ]
       }
      ],
-     "analise": "Foi a calda com mais deslocamento carregado (3,4 h a 26,2 km/h). Passou 4,3 h agitando calda, 2,4 h dela parada com motor ligado, e 1,5 h Aguardando Pulverizador. O deslocamento de 72 km/h em 0,4 h parece salto de GPS.",
-     "acao": "Conferir o GPS do 30153 e reduzir o tempo agitando calda parada."
+     "analise": "Agitou calda por 4,3 h, sendo 2,4 h parado com motor ligado. A velocidade de 72 km/h em deslocamento indica possível falha de GPS.",
+     "acao": "Verificar o GPS e reduzir o tempo de calda pronta em espera."
     },
     {
      "eq": "30072",
+     "nome": "",
      "tipo": "calda",
      "status": "warn",
-     "titulo": "Calda esperando pulverizador",
+     "titulo": "Aguardou pulverizador",
      "horas": 16.2,
      "efOp": 43.5,
      "efMotor": 83.4,
@@ -2222,14 +2222,15 @@
        ]
       }
      ],
-     "analise": "Ficou 5,8 h Aguardando Pulverizador: às 10h, às 12h–13h e quase toda a noite, das 18h às 23h. Nesse período os pulverizadores aplicavam, então havia calda sobrando. Abasteceu os pulverizadores por 1,8 h.",
-     "acao": "Remanejar o 30072 quando houver menos pulverizadores aplicando."
+     "analise": "Esperou pulverizador por 5,8 h, principalmente à noite.",
+     "acao": "Remanejar quando houver poucos pulverizadores em aplicação."
     },
     {
      "eq": "30171",
+     "nome": "",
      "tipo": "calda",
      "status": "bad",
-     "titulo": "Parado por falta de insumo",
+     "titulo": "Parado por falta de insumos",
      "horas": 8.6,
      "efOp": 16.0,
      "efMotor": 55.2,
@@ -2452,14 +2453,2776 @@
        ]
       }
      ],
-     "analise": "Ficou 5,6 h Aguardando Insumos, quase sem interrupção das 10h às 16h, e 1,3 h lavando o equipamento em campo. A Eficiência Operacional foi de 16% e o último dado chegou às 16h.",
-     "acao": "Verificar com a base de insumos a falta das 10h às 16h e se o 30171 voltou a operar."
+     "analise": "Aguardou insumos quase sem interrupção das 10h às 16h. Sem dados após esse horário.",
+     "acao": "Apurar a causa da falta de insumos e confirmar se voltou a operar."
+    }
+   ]
+  },
+  {
+   "id": "adub",
+   "nome": "Adubação",
+   "tipo": "adubacao",
+   "titulo": "Paradas de manutenção limitaram o dia",
+   "resumo": "O 10134 e o 10143 aguardaram mecânico por 8,6 h somadas. Apenas o 10122 aplicou adubo.",
+   "acao": "Priorizar o atendimento mecânico dos tratores da adubação.",
+   "kpis": {
+    "equip": 3,
+    "horas": 49.0,
+    "produtiva": 24.8,
+    "aguardInsumos": {
+     "h": 0.8,
+     "pct": 1.6
+    },
+    "efOp": 73.9,
+    "efMotor": 91.5,
+    "motorParado": 2.7
+   },
+   "grupos": [
+    {
+     "g": "AUXILIAR",
+     "h": 18.0,
+     "pct": 36.7
+    },
+    {
+     "g": "PRODUTIVA",
+     "h": 12.2,
+     "pct": 24.8
+    },
+    {
+     "g": "MANUTENCAO",
+     "h": 9.7,
+     "pct": 19.9
+    },
+    {
+     "g": "OPERACIONAL",
+     "h": 5.7,
+     "pct": 11.7
+    },
+    {
+     "g": "GERENCIAL",
+     "h": 3.4,
+     "pct": 6.9
+    }
+   ],
+   "ofensores": [
+    {
+     "op": "DESLOCAMENTO",
+     "g": "AUXILIAR",
+     "h": 15.91,
+     "pct": 32.4
+    },
+    {
+     "op": "AGUARD. MECANICO",
+     "g": "MANUTENCAO",
+     "h": 8.57,
+     "pct": 17.5
+    },
+    {
+     "op": "SEM APONTAMENTO",
+     "g": "OPERACIONAL",
+     "h": 2.35,
+     "pct": 4.8
+    },
+    {
+     "op": "REFEIÇÃO",
+     "g": "OPERACIONAL",
+     "h": 2.05,
+     "pct": 4.2
+    },
+    {
+     "op": "ABASTECIMENTO COMBUSTIVEL",
+     "g": "AUXILIAR",
+     "h": 1.15,
+     "pct": 2.3
+    },
+    {
+     "op": "MANUTENÇÃO CORRETIVA",
+     "g": "MANUTENCAO",
+     "h": 1.14,
+     "pct": 2.3
+    },
+    {
+     "op": "AGUARDANDO ORDENS",
+     "g": "GERENCIAL",
+     "h": 1.06,
+     "pct": 2.2
+    }
+   ],
+   "velocidade": [
+    {
+     "op": "DESLOCAMENTO",
+     "vel": 10.1,
+     "h": 15.9
+    },
+    {
+     "op": "ADUBAÇÃO SUPERFICIAL",
+     "vel": 10.6,
+     "h": 5.9
+    },
+    {
+     "op": "GRADE MEDIA",
+     "vel": 11.1,
+     "h": 2.6
+    },
+    {
+     "op": "MANOBRA",
+     "vel": 5.1,
+     "h": 1.1
+    }
+   ],
+   "motorParado": [
+    {
+     "op": "SEM APONTAMENTO",
+     "h": 1.06
+    },
+    {
+     "op": "ABASTECIMENTO COMBUSTIVEL",
+     "h": 0.43
+    },
+    {
+     "op": "REGULAGEM IMPLEMENTO",
+     "h": 0.32
+    },
+    {
+     "op": "AGUARDANDO ORDENS",
+     "h": 0.25
+    },
+    {
+     "op": "AGUARD. MECANICO",
+     "h": 0.2
+    },
+    {
+     "op": "BANHEIRO QTO",
+     "h": 0.13
+    }
+   ],
+   "efHora": [
+    {
+     "h": "07",
+     "v": 100.0
+    },
+    {
+     "h": "08",
+     "v": 51.4
+    },
+    {
+     "h": "09",
+     "v": 74.3
+    },
+    {
+     "h": "10",
+     "v": 67.6
+    },
+    {
+     "h": "11",
+     "v": 50.4
+    },
+    {
+     "h": "12",
+     "v": 66.6
+    },
+    {
+     "h": "13",
+     "v": 88.3
+    },
+    {
+     "h": "14",
+     "v": 76.9
+    },
+    {
+     "h": "15",
+     "v": 89.3
+    },
+    {
+     "h": "16",
+     "v": 90.8
+    },
+    {
+     "h": "17",
+     "v": 84.5
+    },
+    {
+     "h": "18",
+     "v": 77.1
+    },
+    {
+     "h": "19",
+     "v": 73.1
+    },
+    {
+     "h": "20",
+     "v": 53.6
+    },
+    {
+     "h": "21",
+     "v": 83.6
+    },
+    {
+     "h": "22",
+     "v": 78.2
+    },
+    {
+     "h": "23",
+     "v": 67.5
+    }
+   ],
+   "offline": [
+    {
+     "eq": "10133",
+     "nome": "Trator adubação",
+     "motivo": "sem apontamento no dia"
+    },
+    {
+     "eq": "30168",
+     "nome": "Calda Mix",
+     "motivo": "sem apontamento no dia"
+    }
+   ],
+   "equipamentos": [
+    {
+     "eq": "10143",
+     "nome": "Trator adubação",
+     "tipo": "adubacao",
+     "status": "warn",
+     "titulo": "Maior tempo em deslocamento",
+     "horas": 16.4,
+     "efOp": 93.2,
+     "efMotor": 99.1,
+     "disp": 78.3,
+     "produtiva": 14.8,
+     "ofensores": [
+      {
+       "op": "DESLOCAMENTO",
+       "g": "AUXILIAR",
+       "h": 9.55,
+       "pct": 58.2
+      },
+      {
+       "op": "AGUARD. MECANICO",
+       "g": "MANUTENCAO",
+       "h": 3.38,
+       "pct": 20.6
+      },
+      {
+       "op": "AGUARDANDO INSUMOS",
+       "g": "GERENCIAL",
+       "h": 0.78,
+       "pct": 4.7
+      },
+      {
+       "op": "MANUTENÇÃO CORRETIVA",
+       "g": "MANUTENCAO",
+       "h": 0.18,
+       "pct": 1.1
+      },
+      {
+       "op": "BANHEIRO QTO",
+       "g": "OPERACIONAL",
+       "h": 0.1,
+       "pct": 0.6
+      }
+     ],
+     "vel": [
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 10.6,
+       "h": 9.5
+      }
+     ],
+     "motorParado": {
+      "h": 0.1,
+      "ops": [
+       {
+        "op": "AGUARD. MECANICO",
+        "h": 0.07
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "07",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 0.7
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 0.7
+        },
+        {
+         "op": "MANUTENÇÃO CORRETIVA",
+         "g": "MANUTENCAO",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 0.9
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.9
+        },
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.5
+        },
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "17",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.9
+        },
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "18",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.5
+        },
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.4
+        },
+        {
+         "op": "BANHEIRO QTO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "19",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.4
+        },
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "20",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.9
+        },
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "21",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.9
+        },
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "22",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "23",
+       "ops": [
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        }
+       ]
+      }
+     ],
+     "analise": "Aguardou mecânico das 08h às 11h. Depois, deslocou-se por 9,6 h no transporte e carregamento de insumos.",
+     "acao": "Avaliar a distância entre o ponto de carga e a área de aplicação."
+    },
+    {
+     "eq": "10134",
+     "nome": "Trator apoio",
+     "tipo": "adubacao",
+     "status": "warn",
+     "titulo": "Parado à tarde",
+     "horas": 16.4,
+     "efOp": 64.4,
+     "efMotor": 88.2,
+     "disp": 62.6,
+     "produtiva": 17.1,
+     "ofensores": [
+      {
+       "op": "AGUARD. MECANICO",
+       "g": "MANUTENCAO",
+       "h": 5.18,
+       "pct": 31.6
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "g": "AUXILIAR",
+       "h": 3.9,
+       "pct": 23.8
+      },
+      {
+       "op": "SEM APONTAMENTO",
+       "g": "OPERACIONAL",
+       "h": 1.6,
+       "pct": 9.8
+      },
+      {
+       "op": "AGUARDANDO ORDENS",
+       "g": "GERENCIAL",
+       "h": 1.06,
+       "pct": 6.4
+      },
+      {
+       "op": "MANUTENÇÃO CORRETIVA",
+       "g": "MANUTENCAO",
+       "h": 0.9,
+       "pct": 5.5
+      }
+     ],
+     "vel": [
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 9.1,
+       "h": 3.9
+      },
+      {
+       "op": "GRADE MEDIA",
+       "vel": 11.1,
+       "h": 2.6
+      }
+     ],
+     "motorParado": {
+      "h": 0.84,
+      "ops": [
+       {
+        "op": "SEM APONTAMENTO",
+        "h": 0.31
+       },
+       {
+        "op": "AGUARDANDO ORDENS",
+        "h": 0.25
+       },
+       {
+        "op": "AGUARD. MECANICO",
+        "h": 0.13
+       },
+       {
+        "op": "BANHEIRO QTO",
+        "h": 0.11
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "07",
+       "ops": [
+        {
+         "op": "GRADE MEDIA",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "GRADE MEDIA",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "GRADE MEDIA",
+         "g": "PRODUTIVA",
+         "h": 0.8
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.5
+        },
+        {
+         "op": "GRADE MEDIA",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "GRADE MEDIA",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.7
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        },
+        {
+         "op": "CARREG INSUMO ADUBO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.6
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.3
+        },
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "17",
+       "ops": [
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "18",
+       "ops": [
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "19",
+       "ops": [
+        {
+         "op": "MANUTENÇÃO CORRETIVA",
+         "g": "MANUTENCAO",
+         "h": 0.9
+        },
+        {
+         "op": "AGUARD. MECANICO",
+         "g": "MANUTENCAO",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "20",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.6
+        },
+        {
+         "op": "BANHEIRO QTO",
+         "g": "OPERACIONAL",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "21",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.8
+        },
+        {
+         "op": "BANHEIRO QTO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "22",
+       "ops": [
+        {
+         "op": "AGUARDANDO ORDENS",
+         "g": "GERENCIAL",
+         "h": 0.6
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "23",
+       "ops": [
+        {
+         "op": "AGUARDANDO ORDENS",
+         "g": "GERENCIAL",
+         "h": 0.4
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "BANHEIRO QTO",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        }
+       ]
+      }
+     ],
+     "analise": "Fez gradagem até as 11h e aguardou mecânico das 13h às 19h. Voltou à noite, sem operação produtiva.",
+     "acao": "Apurar a demora no atendimento mecânico."
+    },
+    {
+     "eq": "10122",
+     "nome": "Trator adubação",
+     "tipo": "adubacao",
+     "status": "ok",
+     "titulo": "Único em aplicação",
+     "horas": 16.2,
+     "efOp": 64.0,
+     "efMotor": 87.0,
+     "disp": 99.6,
+     "produtiva": 42.6,
+     "ofensores": [
+      {
+       "op": "DESLOCAMENTO",
+       "g": "AUXILIAR",
+       "h": 2.47,
+       "pct": 15.2
+      },
+      {
+       "op": "REFEIÇÃO",
+       "g": "OPERACIONAL",
+       "h": 2.05,
+       "pct": 12.6
+      },
+      {
+       "op": "ABASTECIMENTO COMBUSTIVEL",
+       "g": "AUXILIAR",
+       "h": 1.07,
+       "pct": 6.6
+      },
+      {
+       "op": "PATIO / RESERVA",
+       "g": "GERENCIAL",
+       "h": 1.03,
+       "pct": 6.3
+      },
+      {
+       "op": "REGULAGEM IMPLEMENTO",
+       "g": "AUXILIAR",
+       "h": 0.95,
+       "pct": 5.9
+      }
+     ],
+     "vel": [
+      {
+       "op": "ADUBAÇÃO SUPERFICIAL",
+       "vel": 10.6,
+       "h": 5.9
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 9.6,
+       "h": 2.5
+      },
+      {
+       "op": "MANOBRA",
+       "vel": 5.1,
+       "h": 1.1
+      }
+     ],
+     "motorParado": {
+      "h": 1.78,
+      "ops": [
+       {
+        "op": "SEM APONTAMENTO",
+        "h": 0.74
+       },
+       {
+        "op": "ABASTECIMENTO COMBUSTIVEL",
+        "h": 0.42
+       },
+       {
+        "op": "REGULAGEM IMPLEMENTO",
+        "h": 0.32
+       },
+       {
+        "op": "REALIZANDO CHECK LIST",
+        "h": 0.08
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "07",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "PATIO / RESERVA",
+         "g": "GERENCIAL",
+         "h": 0.7
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "PATIO / RESERVA",
+         "g": "GERENCIAL",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "MANUT. COMPUT BORDO",
+         "g": "GERENCIAL",
+         "h": 0.1
+        },
+        {
+         "op": "MANUTENÇÃO CORRETIVA",
+         "g": "MANUTENCAO",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "ABASTECIMENTO COMBUSTIVEL",
+         "g": "AUXILIAR",
+         "h": 0.6
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "FALTA DE AREA LIBERADA",
+         "g": "GERENCIAL",
+         "h": 0.1
+        },
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.9
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "ABASTECIMENTO COMBUSTIVEL",
+         "g": "AUXILIAR",
+         "h": 0.4
+        },
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "TROCA DE TURNO",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "REALIZANDO CHECK LIST",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "17",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        },
+        {
+         "op": "FALTA DE AREA LIBERADA",
+         "g": "GERENCIAL",
+         "h": 0.3
+        },
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "18",
+       "ops": [
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.8
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "19",
+       "ops": [
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "20",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.8
+        },
+        {
+         "op": "BANHEIRO QTO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "21",
+       "ops": [
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        },
+        {
+         "op": "ABASTECIMENTO COMBUSTIVEL",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "22",
+       "ops": [
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "23",
+       "ops": [
+        {
+         "op": "ADUBAÇÃO SUPERFICIAL",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        },
+        {
+         "op": "TROCA DE TURNO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      }
+     ],
+     "analise": "Adubou por 5,8 h, a 10,6 km/h. Perdeu 1,1 h com abastecimento de combustível, às 12h e às 14h, e 1,0 h com regulagem do implemento.",
+     "acao": "Abastecer e regular o implemento fora do horário de aplicação."
+    }
+   ]
+  },
+  {
+   "id": "corr",
+   "nome": "Corretivos",
+   "tipo": "corretivo",
+   "titulo": "Distribuidores bem, pás carregadeiras com espera",
+   "resumo": "Os dois distribuidores operaram acima de 80% de Eficiência Operacional. As pás somaram 12,9 h aguardando carregamento.",
+   "acao": "Escalonar as refeições: às 22h os dois distribuidores pararam juntos.",
+   "kpis": {
+    "equip": 4,
+    "horas": 52.6,
+    "produtiva": 44.4,
+    "aguardInsumos": {
+     "h": 12.9,
+     "pct": 24.5
+    },
+    "efOp": 66.4,
+    "efMotor": 94.8,
+    "motorParado": 4.4
+   },
+   "grupos": [
+    {
+     "g": "PRODUTIVA",
+     "h": 23.4,
+     "pct": 44.4
+    },
+    {
+     "g": "GERENCIAL",
+     "h": 13.1,
+     "pct": 24.9
+    },
+    {
+     "g": "AUXILIAR",
+     "h": 11.4,
+     "pct": 21.6
+    },
+    {
+     "g": "OPERACIONAL",
+     "h": 3.8,
+     "pct": 7.2
+    },
+    {
+     "g": "MANUTENCAO",
+     "h": 1.0,
+     "pct": 1.9
+    }
+   ],
+   "ofensores": [
+    {
+     "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+     "g": "GERENCIAL",
+     "h": 12.87,
+     "pct": 24.5
+    },
+    {
+     "op": "DESLOCAMENTO",
+     "g": "AUXILIAR",
+     "h": 6.1,
+     "pct": 11.6
+    },
+    {
+     "op": "REGULAGEM IMPLEMENTO",
+     "g": "AUXILIAR",
+     "h": 4.62,
+     "pct": 8.8
+    },
+    {
+     "op": "REFEIÇÃO",
+     "g": "OPERACIONAL",
+     "h": 3.49,
+     "pct": 6.6
+    },
+    {
+     "op": "MANUTENÇÃO CORRETIVA",
+     "g": "MANUTENCAO",
+     "h": 0.98,
+     "pct": 1.9
+    },
+    {
+     "op": "ABASTECIMENTO COMBUSTIVEL",
+     "g": "AUXILIAR",
+     "h": 0.65,
+     "pct": 1.2
+    },
+    {
+     "op": "MANUT. COMPUT BORDO",
+     "g": "GERENCIAL",
+     "h": 0.23,
+     "pct": 0.4
+    }
+   ],
+   "velocidade": [
+    {
+     "op": "APLICACAO GESSO CALCARIO",
+     "vel": 12.2,
+     "h": 20.5
+    },
+    {
+     "op": "DESLOCAMENTO",
+     "vel": 18.5,
+     "h": 5.9
+    },
+    {
+     "op": "MANOBRA",
+     "vel": 5.4,
+     "h": 1.3
+    },
+    {
+     "op": "APOIO TRATOS",
+     "vel": 5.2,
+     "h": 0.6
+    },
+    {
+     "op": "MANOBRA TPL",
+     "vel": 2.1,
+     "h": 0.4
+    }
+   ],
+   "motorParado": [
+    {
+     "op": "REGULAGEM IMPLEMENTO",
+     "h": 3.12
+    },
+    {
+     "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+     "h": 0.63
+    },
+    {
+     "op": "MANUTENÇÃO CORRETIVA",
+     "h": 0.43
+    },
+    {
+     "op": "SEM APONTAMENTO",
+     "h": 0.14
+    },
+    {
+     "op": "ABASTECIMENTO COMBUSTIVEL",
+     "h": 0.06
+    }
+   ],
+   "efHora": [
+    {
+     "h": "07",
+     "v": 80.7
+    },
+    {
+     "h": "08",
+     "v": 63.1
+    },
+    {
+     "h": "09",
+     "v": 68.4
+    },
+    {
+     "h": "10",
+     "v": 62.2
+    },
+    {
+     "h": "11",
+     "v": 73.2
+    },
+    {
+     "h": "12",
+     "v": 36.6
+    },
+    {
+     "h": "13",
+     "v": 77.8
+    },
+    {
+     "h": "14",
+     "v": 88.6
+    },
+    {
+     "h": "15",
+     "v": 85.4
+    },
+    {
+     "h": "16",
+     "v": 65.0
+    },
+    {
+     "h": "17",
+     "v": 69.0
+    },
+    {
+     "h": "18",
+     "v": 72.8
+    },
+    {
+     "h": "19",
+     "v": 78.8
+    },
+    {
+     "h": "20",
+     "v": 66.7
+    },
+    {
+     "h": "21",
+     "v": 69.0
+    },
+    {
+     "h": "22",
+     "v": 3.8
+    },
+    {
+     "h": "23",
+     "v": 68.2
+    }
+   ],
+   "offline": [],
+   "equipamentos": [
+    {
+     "eq": "30078",
+     "nome": "Distribuidor de sólidos",
+     "tipo": "corretivo",
+     "status": "ok",
+     "titulo": "Melhor resultado do dia",
+     "horas": 16.7,
+     "efOp": 90.4,
+     "efMotor": 97.9,
+     "disp": 96.5,
+     "produtiva": 69.4,
+     "ofensores": [
+      {
+       "op": "REGULAGEM IMPLEMENTO",
+       "g": "AUXILIAR",
+       "h": 2.27,
+       "pct": 13.6
+      },
+      {
+       "op": "REFEIÇÃO",
+       "g": "OPERACIONAL",
+       "h": 1.48,
+       "pct": 8.9
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "g": "AUXILIAR",
+       "h": 0.71,
+       "pct": 4.2
+      },
+      {
+       "op": "MANUTENÇÃO CORRETIVA",
+       "g": "MANUTENCAO",
+       "h": 0.56,
+       "pct": 3.4
+      },
+      {
+       "op": "SEM APONTAMENTO",
+       "g": "OPERACIONAL",
+       "h": 0.07,
+       "pct": 0.4
+      }
+     ],
+     "vel": [
+      {
+       "op": "APLICACAO GESSO CALCARIO",
+       "vel": 14.2,
+       "h": 11.5
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 33.0,
+       "h": 0.6
+      }
+     ],
+     "motorParado": {
+      "h": 2.19,
+      "ops": [
+       {
+        "op": "REGULAGEM IMPLEMENTO",
+        "h": 1.9
+       },
+       {
+        "op": "MANUTENÇÃO CORRETIVA",
+        "h": 0.19
+       },
+       {
+        "op": "SEM APONTAMENTO",
+        "h": 0.07
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "07",
+       "ops": [
+        {
+         "op": "MANUTENÇÃO CORRETIVA",
+         "g": "MANUTENCAO",
+         "h": 0.3
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.9
+        },
+        {
+         "op": "MANUTENÇÃO CORRETIVA",
+         "g": "MANUTENCAO",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.8
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.8
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "MANUTENÇÃO CORRETIVA",
+         "g": "MANUTENCAO",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.8
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "17",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.9
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "18",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "19",
+       "ops": [
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.5
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        }
+       ]
+      },
+      {
+       "h": "20",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "21",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.8
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "22",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "23",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 1.0
+        }
+       ]
+      }
+     ],
+     "analise": "Aplicou por 11,4 h, quase o dobro do 30079. A regulagem do implemento somou 2,3 h, sendo 1,9 h com motor ligado.",
+     "acao": "Verificar a causa das regulagens repetidas ao longo do dia."
+    },
+    {
+     "eq": "30079",
+     "nome": "Distribuidor de sólidos",
+     "tipo": "corretivo",
+     "status": "ok",
+     "titulo": "Mais deslocamento e regulagem",
+     "horas": 16.8,
+     "efOp": 82.3,
+     "efMotor": 97.0,
+     "disp": 97.5,
+     "produtiva": 45.0,
+     "ofensores": [
+      {
+       "op": "DESLOCAMENTO",
+       "g": "AUXILIAR",
+       "h": 3.58,
+       "pct": 21.3
+      },
+      {
+       "op": "REGULAGEM IMPLEMENTO",
+       "g": "AUXILIAR",
+       "h": 2.35,
+       "pct": 14.0
+      },
+      {
+       "op": "REFEIÇÃO",
+       "g": "OPERACIONAL",
+       "h": 2.01,
+       "pct": 12.0
+      },
+      {
+       "op": "MANUTENÇÃO CORRETIVA",
+       "g": "MANUTENCAO",
+       "h": 0.42,
+       "pct": 2.5
+      },
+      {
+       "op": "ABASTECIMENTO COMBUSTIVEL",
+       "g": "AUXILIAR",
+       "h": 0.41,
+       "pct": 2.5
+      }
+     ],
+     "vel": [
+      {
+       "op": "APLICACAO GESSO CALCARIO",
+       "vel": 11.9,
+       "h": 6.0
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 16.2,
+       "h": 3.5
+      },
+      {
+       "op": "MANOBRA",
+       "vel": 5.4,
+       "h": 1.3
+      }
+     ],
+     "motorParado": {
+      "h": 1.61,
+      "ops": [
+       {
+        "op": "REGULAGEM IMPLEMENTO",
+        "h": 1.23
+       },
+       {
+        "op": "MANUTENÇÃO CORRETIVA",
+        "h": 0.24
+       },
+       {
+        "op": "SEM APONTAMENTO",
+        "h": 0.07
+       },
+       {
+        "op": "ABASTECIMENTO COMBUSTIVEL",
+        "h": 0.05
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "07",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        },
+        {
+         "op": "MANUTENÇÃO CORRETIVA",
+         "g": "MANUTENCAO",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "MANUTENÇÃO CORRETIVA",
+         "g": "MANUTENCAO",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "MANUT. COMPUT BORDO",
+         "g": "GERENCIAL",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "CARREG INSUMO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "ABASTECIMENTO COMBUSTIVEL",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.9
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "CARREG INSUMO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        },
+        {
+         "op": "TROCA DE TURNO",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "17",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.5
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "18",
+       "ops": [
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.7
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "19",
+       "ops": [
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.9
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "20",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "ABASTECIMENTO COMBUSTIVEL",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "21",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "22",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.9
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "23",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.8
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      }
+     ],
+     "analise": "Aplicou por 6,0 h. Perdeu 3,6 h em deslocamento e 2,4 h em regulagem, concentrada das 18h às 19h.",
+     "acao": "Aproximar o ponto de carregamento e revisar o implemento."
+    },
+    {
+     "eq": "10131",
+     "nome": "Pá carregadeira",
+     "tipo": "corretivo",
+     "status": "warn",
+     "titulo": "Espera entre carregamentos",
+     "horas": 16.8,
+     "efOp": 32.2,
+     "efMotor": 91.1,
+     "disp": 100.0,
+     "produtiva": 21.5,
+     "ofensores": [
+      {
+       "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+       "g": "GERENCIAL",
+       "h": 11.15,
+       "pct": 66.4
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "g": "AUXILIAR",
+       "h": 1.8,
+       "pct": 10.7
+      },
+      {
+       "op": "ABASTECIMENTO COMBUSTIVEL",
+       "g": "AUXILIAR",
+       "h": 0.24,
+       "pct": 1.4
+      }
+     ],
+     "vel": [
+      {
+       "op": "APLICACAO GESSO CALCARIO",
+       "vel": 5.0,
+       "h": 3.0
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 18.1,
+       "h": 1.8
+      },
+      {
+       "op": "MANOBRA TPL",
+       "vel": 2.1,
+       "h": 0.4
+      }
+     ],
+     "motorParado": {
+      "h": 0.52,
+      "ops": [
+       {
+        "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+        "h": 0.51
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "07",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        },
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.3
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.7
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.5
+        },
+        {
+         "op": "ABASTECIMENTO COMBUSTIVEL",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.8
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.7
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.5
+        },
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.3
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.4
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.9
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "17",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.9
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "18",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.8
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "19",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.6
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "20",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.9
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "21",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.9
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "22",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "23",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.9
+        },
+        {
+         "op": "APLICACAO GESSO CALCARIO",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      }
+     ],
+     "analise": "Aguardou carregamento em 66% do tempo, durante todo o turno.",
+     "acao": "Avaliar o uso da pá em outra atividade durante as esperas."
+    },
+    {
+     "eq": "10165",
+     "nome": "Pá carregadeira",
+     "tipo": "corretivo",
+     "status": "bad",
+     "titulo": "Operou só pela manhã",
+     "horas": 2.3,
+     "efOp": 25.6,
+     "efMotor": 84.2,
+     "disp": 100.0,
+     "produtiva": 25.0,
+     "ofensores": [
+      {
+       "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+       "g": "GERENCIAL",
+       "h": 1.72,
+       "pct": 74.4
+      }
+     ],
+     "vel": [
+      {
+       "op": "APOIO TRATOS",
+       "vel": 5.2,
+       "h": 0.6
+      }
+     ],
+     "motorParado": {
+      "h": 0.11,
+      "ops": [
+       {
+        "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+        "h": 0.11
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.7
+        },
+        {
+         "op": "APOIO TRATOS",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.8
+        },
+        {
+         "op": "APOIO TRATOS",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "APOIO TRATOS",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.2
+        }
+       ]
+      }
+     ],
+     "analise": "Enviou dados apenas das 08h às 10h e ficou a maior parte desse tempo em espera.",
+     "acao": "Confirmar se foi desligada ou se perdeu a conexão."
     }
    ]
   }
  ],
  "cruzamento": {
-  "resumo": "O comparativo hora a hora mostra dois desencontros: das 11h às 16h faltou insumo para pulverizador e calda ao mesmo tempo, e à noite a calda ficou esperando pulverizador. Às 09h o 10157 aguardava insumos enquanto o 30072 e o 30153 estavam com calda pronta agitando.",
+  "resumo": "De dia, faltaram insumos para pulverizadores e caldas ao mesmo tempo. À noite, sobrou calda para poucos pulverizadores em aplicação.",
   "pulv": [
    "10132",
    "10157",
@@ -2494,8 +5257,8 @@
      "10132"
     ],
     "contexto": [],
-    "texto": "Pulverizadores e caldas apontaram Aguardando Insumos na mesma hora. Não é falta de calda pronta no campo: o insumo não chegou na base.",
-    "acao": "A liderança confere com o almoxarifado e a logística o motivo da falta nesse horário."
+    "texto": "",
+    "acao": "Apurar com a logística a causa do atraso."
    },
    {
     "id": "descasamento",
@@ -2522,8 +5285,8 @@
      "10132"
     ],
     "contexto": [],
-    "texto": "Um pulverizador apontou Aguardando Insumos enquanto havia caldas agitando ou aguardando pulverizador. A calda estava pronta, mas não chegou ao pulverizador, ou o apontamento não corresponde à espera real.",
-    "acao": "Conferir com os operadores e o líder qual foi a espera real e melhorar a comunicação calda × pulverizador."
+    "texto": "",
+    "acao": "Confirmar o motivo da espera e alinhar a comunicação entre as equipes."
    },
    {
     "id": "carregando",
@@ -2545,8 +5308,8 @@
      "10132"
     ],
     "contexto": [],
-    "texto": "Enquanto os pulverizadores aguardavam insumos, as caldas estavam carregando insumos ou preparando calda: é o tempo do ciclo de reabastecimento.",
-    "acao": "Antecipar o preparo da calda para que fique pronta antes de o pulverizador esvaziar."
+    "texto": "",
+    "acao": "Antecipar o preparo da calda."
    },
    {
     "id": "calda_espera",
@@ -2577,13 +5340,13 @@
      "10132"
     ],
     "contexto": [
-     "Refeição",
-     "Aguardando insumos",
-     "Abastecimento de calda",
-     "Desobstrucao bico entupido"
+     "REFEIÇÃO",
+     "AGUARDANDO INSUMOS",
+     "ABASTECIMENTO DE CALDA",
+     "DESOBSTRUCAO BICO ENTUPIDO"
     ],
-    "texto": "Calda Pronta apontou Aguardando Pulverizador. Nesses horários os pulverizadores que não aplicavam estavam em refeição, aguardando insumos, abastecendo ou desobstruindo bicos; à noite, com 2 pulverizadores aplicando, uma calda ficou sobrando.",
-    "acao": "Dimensionar as caldas pelo número de pulverizadores aplicando e escalonar as refeições."
+    "texto": "",
+    "acao": "Dimensionar as caldas pelos pulverizadores em aplicação."
    }
   ]
  }
