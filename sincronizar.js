@@ -413,9 +413,8 @@ window.Sincronizar = (function () {
         for (const x of L) {
           try {
             const a = JSON.parse(await x.f.text());
-            const ja = final.dias && final.dias[a.data];
-            if (ja && ja.geradoEm === a.geradoEm) continue;
-            final = Analise.mesclar(final, a); novos.push(a.data);
+            if (Analise.jaTem(final, a)) continue; // todos os grupos deste arquivo já estão no histórico
+            final = Analise.mesclar(final, a); if (!novos.includes(a.data)) novos.push(a.data);
           } catch (e) { log(`<b>${esc(x.onde || x.f.name)}</b>: arquivo de análise inválido (${esc(e.message)}) — ignorei.`, 'bad'); }
         }
         final.fonteSig = sig;

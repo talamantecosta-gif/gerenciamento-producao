@@ -9,7 +9,7 @@
    ========================================================================= */
 window.Analise = (function () {
   'use strict';
-  const VERSAO = 4, MAX_DIAS = 400, ARQ = 'analise.json';
+  const VERSAO = 5, MAX_DIAS = 400, ARQ = 'analise.json';
   let U, D = null, S = { dia: null, ver: null, eqh: '', mo: 'h' }, montado = false;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -249,10 +249,20 @@ window.Analise = (function () {
   function definir(dados) { D = dados; S.dia = null; S.ach = null; montar(); } // abre no dia mais recente
 
   /* ---------- junta o arquivo novo ao histórico publicado (usado pelo Sincronizar) ---------- */
+  /* O dia pode vir em mais de um arquivo (pulverizadores/calda numa pasta, adubação/corretivos em outra):
+     a junção é por grupo, e em cada grupo vale a versão gerada por último. */
+  const ORDEM = ['pulv', 'calda', 'adub', 'corr'];
+  const ver = (dia, g) => Date.parse((g && g.geradoEm) || (dia && dia.geradoEm) || 0) || 0;
+  const jaTem = (h, a) => { const dia = h && h.dias && h.dias[a && a.data]; return !!dia && (a.grupos || []).every(g => { const x = (dia.grupos || []).find(y => y.id === g.id); return x && ver(dia, x) >= ver(a, g); }); };
   function mesclar(anterior, novo) {
     if (!novo || !/^\d{4}-\d{2}-\d{2}$/.test(String(novo.data || '')) || !Array.isArray(novo.grupos)) throw new Error('arquivo de análise sem "data" ou sem "grupos"');
     const d = Object.assign({}, (anterior && anterior.dias) || {});
-    d[novo.data] = novo;
+    const dia = d[novo.data], G = {};
+    ((dia && dia.grupos) || []).forEach(g => { G[g.id] = { ...g, geradoEm: g.geradoEm || dia.geradoEm }; });
+    let cz = dia && dia.cruzamento;
+    novo.grupos.forEach(g => { if (!G[g.id] || ver(novo, g) >= ver(dia, G[g.id])) { G[g.id] = { ...g, geradoEm: g.geradoEm || novo.geradoEm }; if (g.id === 'pulv' && novo.cruzamento) cz = novo.cruzamento; } });
+    const pos = x => { const i = ORDEM.indexOf(x.id); return i < 0 ? 99 : i; };
+    d[novo.data] = { ...(dia || {}), ...novo, geradoEm: dia && ver(dia) > ver(novo) ? dia.geradoEm : novo.geradoEm, grupos: Object.values(G).sort((a, b) => pos(a) - pos(b)), cruzamento: cz };
     const ks = Object.keys(d).sort(); while (ks.length > MAX_DIAS) delete d[ks.shift()];
     return { versao: VERSAO, geradoEm: new Date().toISOString(), dias: d };
   }
@@ -268,5 +278,5 @@ window.Analise = (function () {
     const { z, ...resto } = d, b = await passa(Uint8Array.from(atob(z), c => c.charCodeAt(0)), new DecompressionStream('gzip'));
     return { ...resto, dias: JSON.parse(new TextDecoder().decode(b)) };
   }
-  return { iniciar, definir, aoEntrar, mesclar, empacotar, desempacotar, VERSAO, ARQ, get dados() { return D; } };
+  return { iniciar, definir, aoEntrar, mesclar, jaTem, empacotar, desempacotar, VERSAO, ARQ, get dados() { return D; } };
 })();
