@@ -9,7 +9,7 @@
    ========================================================================= */
 window.Analise = (function () {
   'use strict';
-  const VERSAO = 1, ARQ = 'analise.json';
+  const VERSAO = 2, MAX_DIAS = 400, ARQ = 'analise.json';
   let U, D = null, S = { dia: null, ver: null }, montado = false;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -45,17 +45,21 @@ window.Analise = (function () {
     return v;
   };
 
-  /* ---------- topo: dia + botões ---------- */
+  const irDia = d => { S.dia = d; S.ach = null; tudo(); };
+
+  /* ---------- topo: filtro de data + botões ---------- */
   function pTopo() {
     const ds = dias(), el = $('#anNav');
     el.innerHTML = '';
     if (ds.length) {
-      const i = ds.indexOf(S.dia);
-      el.innerHTML = `<div class="pv-dia"><button type="button" data-n="-1" ${i <= 0 ? 'disabled' : ''} aria-label="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button><span>${U.dBRa(S.dia)}</span><button type="button" data-n="1" ${i >= ds.length - 1 ? 'disabled' : ''} aria-label="Próximo dia"><i class="fa-solid fa-chevron-right"></i></button></div>`;
-      el.onclick = e => { const b = e.target.closest('button[data-n]'); if (b && !b.disabled) { S.dia = ds[i + +b.dataset.n]; if (!visoes().some(v => v[0] === S.ver)) S.ver = null; tudo(); } };
+      // setas pulam para o dia anterior/seguinte QUE TEM análise; o campo aceita qualquer data
+      const ant = ds.filter(d => d < S.dia).pop(), prox = ds.find(d => d > S.dia);
+      el.innerHTML = `<span class="an-hist">${ds.length} ${ds.length > 1 ? 'dias' : 'dia'} no histórico · desde ${U.dBRa(ds[0])}</span><div class="pv-dia"><button type="button" data-d="${ant || ''}" ${ant ? '' : 'disabled'} aria-label="Análise anterior"><i class="fa-solid fa-chevron-left"></i></button><input type="date" aria-label="Data da análise" value="${S.dia}" min="${ds[0]}" max="${ds[ds.length - 1]}"><button type="button" data-d="${prox || ''}" ${prox ? '' : 'disabled'} aria-label="Próxima análise"><i class="fa-solid fa-chevron-right"></i></button></div>`;
+      el.onclick = e => { const b = e.target.closest('button[data-d]'); if (b && !b.disabled) irDia(b.dataset.d); };
+      $('input', el).onchange = e => { const v = e.target.value; if (/^20\d\d-\d\d-\d\d$/.test(v)) irDia(v); else e.target.value = S.dia; };
     }
-    const vs = visoes(); if (!S.ver || !vs.some(v => v[0] === S.ver)) S.ver = vs.length ? vs[0][0] : null;
-    const sg = $('#anVer');
+    const vs = visoes(); if (vs.length && !vs.some(v => v[0] === S.ver)) S.ver = vs[0][0]; // dia sem análise: guarda a visão escolhida
+    const sg = $('#anVer'); sg.hidden = !vs.length;
     sg.innerHTML = '<span class="ind"></span>' + vs.map(([k, t]) => `<button type="button" data-v="${k}">${k === 'cruz' ? '<i class="fa-solid fa-code-compare"></i>' : ''}${U.esc(t)}</button>`).join('');
     requestAnimationFrame(() => U.mover(sg, $(`button[data-v="${S.ver}"]`, sg), true));
     sg.onclick = e => { const b = e.target.closest('button[data-v]'); if (b && b.dataset.v !== S.ver) { S.ver = b.dataset.v; U.mover(sg, b); corpo(); } };
@@ -180,12 +184,18 @@ window.Analise = (function () {
   function corpo() {
     const el = $('#anCorpo'), a = A();
     $('#anResGeral').innerHTML = a ? resumoCard(a.resumo, 'Resumo do dia') : '';
+    if (!a && dias().length) {
+      const ds = dias(), ant = ds.filter(d => d < S.dia).pop(), prox = ds.find(d => d > S.dia);
+      el.innerHTML = `<div class="ft-vazio">Não há análise publicada em ${U.dBRa(S.dia)}.<div class="an-perto">${[ant, prox].filter(Boolean).map(d => `<button type="button" data-d="${d}">Ver ${U.dBRa(d)}</button>`).join('')}</div></div>`;
+      $('.an-perto', el).onclick = e => { const b = e.target.closest('button[data-d]'); if (b) irDia(b.dataset.d); };
+      return;
+    }
     if (!a) { el.innerHTML = '<div class="ft-vazio">Ainda não há análise publicada. A IA grava o arquivo da análise do dia anterior na pasta; use “Sincronizar pasta”.</div>'; return; }
     if (S.ver === 'cruz') return pCruz();
     const g = grupos().find(x => x.id === S.ver);
     if (g) pGrupo(g); else el.innerHTML = '<div class="ft-vazio">Sem dados para esta visão.</div>';
   }
-  function tudo() { if (!D || !U) return; if (!S.dia || !dias().includes(S.dia)) S.dia = dias().pop() || null; pTopo(); corpo(); }
+  function tudo() { if (!D || !U) return; if (!S.dia) S.dia = dias().pop() || null; pTopo(); corpo(); }
 
   function montar() { U = Fertirrigacao.util; tudo(); montado = true; }
   if (window.Layout) {
@@ -196,18 +206,30 @@ window.Analise = (function () {
   async function iniciar(dados) {
     if (!window.Fertirrigacao || !Fertirrigacao.util) return;
     if (dados) { D = dados; return montar(); }
-    try { const r = await fetch(ARQ, { cache: 'no-store' }); if (r.ok) D = (await Acesso.readJson(await r.json())).data; } catch (e) { /* ainda sem arquivo */ }
+    try { const r = await fetch(ARQ, { cache: 'no-store' }); if (r.ok) D = await desempacotar((await Acesso.readJson(await r.json())).data); } catch (e) { /* ainda sem arquivo */ }
     D = D || { dias: {} }; montar();
   }
-  function definir(dados) { D = dados; S.ach = null; montar(); }
+  function definir(dados) { D = dados; S.dia = null; S.ach = null; montar(); } // abre no dia mais recente
 
   /* ---------- junta o arquivo novo ao histórico publicado (usado pelo Sincronizar) ---------- */
   function mesclar(anterior, novo) {
     if (!novo || !/^\d{4}-\d{2}-\d{2}$/.test(String(novo.data || '')) || !Array.isArray(novo.grupos)) throw new Error('arquivo de análise sem "data" ou sem "grupos"');
     const d = Object.assign({}, (anterior && anterior.dias) || {});
     d[novo.data] = novo;
-    const ks = Object.keys(d).sort(); while (ks.length > 60) delete d[ks.shift()];
+    const ks = Object.keys(d).sort(); while (ks.length > MAX_DIAS) delete d[ks.shift()];
     return { versao: VERSAO, geradoEm: new Date().toISOString(), dias: d };
   }
-  return { iniciar, definir, aoEntrar, mesclar, VERSAO, ARQ, get dados() { return D; } };
+  /* O histórico é compactado (gzip) antes de criptografar: um dia ocupa ~5 KB em vez de ~27 KB. */
+  const passa = async (bytes, f) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(f)).arrayBuffer());
+  async function empacotar(d) {
+    const { dias: ds, ...resto } = d, b = await passa(new TextEncoder().encode(JSON.stringify(ds)), new CompressionStream('gzip'));
+    let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192));
+    return { ...resto, z: btoa(t) };
+  }
+  async function desempacotar(d) {
+    if (!d || !d.z) return d; // formato antigo, sem compactar
+    const { z, ...resto } = d, b = await passa(Uint8Array.from(atob(z), c => c.charCodeAt(0)), new DecompressionStream('gzip'));
+    return { ...resto, dias: JSON.parse(new TextDecoder().decode(b)) };
+  }
+  return { iniciar, definir, aoEntrar, mesclar, empacotar, desempacotar, VERSAO, ARQ, get dados() { return D; } };
 })();

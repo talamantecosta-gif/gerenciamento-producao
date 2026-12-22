@@ -406,8 +406,8 @@ window.Sincronizar = (function () {
         const AN = Analise.ARQ, L = achados.analTodos.slice().sort((a, b) => a.f.name.localeCompare(b.f.name));
         const sig = L.map(x => x.f.name + '|' + x.f.lastModified).join(';') + '|' + Analise.VERSAO;
         let anterior = null;
-        if (c && c.token) { try { const b = await lerRepoBruto(c, AN); anterior = b ? (await Acesso.readJson(b)).data : null; } catch (e) { if (/token/.test(e.message)) throw e; } }
-        if (!anterior) anterior = Analise.dados || await (async () => { const b = await lerSite(AN); return b ? (await Acesso.readJson(b)).data : null; })();
+        if (c && c.token) { try { const b = await lerRepoBruto(c, AN); anterior = b ? await Analise.desempacotar((await Acesso.readJson(b)).data) : null; } catch (e) { throw new Error('não consegui ler o histórico já publicado (' + e.message + ') — nada foi gravado, para não perder os dias anteriores'); } }
+        if (!anterior) anterior = (Analise.dados && Object.keys(Analise.dados.dias || {}).length ? Analise.dados : null) || await (async () => { const b = await lerSite(AN); return b ? await Analise.desempacotar((await Acesso.readJson(b)).data) : null; })();
         if (anterior && anterior.fonteSig === sig) { log('Análise por equipamento: sem arquivo novo.'); return; }
         let final = anterior && anterior.dias ? anterior : { dias: {} }, novos = [];
         for (const x of L) {
@@ -420,7 +420,7 @@ window.Sincronizar = (function () {
         }
         final.fonteSig = sig;
         if (!novos.length) { log('Análise por equipamento: os arquivos da pasta já estão publicados.'); if (anterior) anterior.fonteSig = sig; return; }
-        arquivos.push({ path: AN, content: JSON.stringify(await Acesso.encryptJson(final)), anal: final });
+        arquivos.push({ path: AN, content: JSON.stringify(await Acesso.encryptJson(await Analise.empacotar(final))), anal: final });
         log(`Análise por equipamento: ${novos.map(d => d.split('-').reverse().join('/')).join(', ')} · ${Object.keys(final.dias).length} dia(s) no histórico.`, 'ok');
       });
       // preparo de solo (Informativo Operacional Agrícola · Forms)
