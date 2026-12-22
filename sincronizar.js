@@ -32,6 +32,7 @@ window.Sincronizar = (function () {
     { tipo: 'dim', rx: /dimensionamento.*\.xls[xm]?$/i, nome: 'Dimensionamento diário (cota do dia)' },
     { tipo: 'ftur', rx: /fechamento.*turno.*\.xls[xm]?$/i, nome: 'Fechamento Turno (variáveis online e ofensores)' },
     { tipo: 'fert', rx: /(acompanhamento|fertirriga).*\.xls[xm]$/i, nome: 'Fertirrigação' },
+    { tipo: 'anal', rx: /^an[aá]lise[_ -]?equipamentos?.*\.json$/i, nome: 'Análise por equipamento (IA)' },
     { tipo: 'pulv', rx: /pulveriza.*\.xls[xm]$/i, nome: 'Pulverização' },
     { tipo: 'avi', rx: /(ciclo.*opera|travicar).*\.xls[xm]?$/i, nome: 'Aviação (TRAVICAR)' },
     { tipo: 'pista', rx: /sequ[eê_]n?cia.*(a.?rea|pista).*\.xls[xm]?$/i, nome: 'Sequência aérea por pista' },
@@ -125,6 +126,7 @@ window.Sincronizar = (function () {
     for (const t of TIPOS) {
       const l = (C[t.tipo] || []).sort((a, b) => b.f.lastModified - a.f.lastModified);
       if (!l.length) continue;
+      if (t.tipo === 'anal') { achados.anal = l[0]; achados.analTodos = l; continue; } // JSON da IA: todos os dias que estiverem na pasta
       if (l.length === 1 && ABAS[t.tipo] === ABAS.abast) { achados[t.tipo] = l[0]; continue; }
       for (const c of l) {
         try { if (await confere(t, c)) { achados[t.tipo] = c; break; } log(`<b>${esc(c.onde || c.f.name)}</b> (${esc(c.pasta)}): não é a planilha de ${esc(t.nome)} (abas diferentes) — ignorei.`); }
@@ -132,7 +134,7 @@ window.Sincronizar = (function () {
       }
     }
     // tipos que não apareceram pelo nome: procura entre as outras planilhas das pastas pelo conteúdo (abas/cabeçalho)
-    const faltam = TIPOS.filter(t => !achados[t.tipo] && ABAS[t.tipo] !== ABAS.abast && t.tipo !== 'prep'); // Form1 é genérico demais para reconhecer só pelo conteúdo
+    const faltam = TIPOS.filter(t => !achados[t.tipo] && ABAS[t.tipo] !== ABAS.abast && t.tipo !== 'prep' && t.tipo !== 'anal'); // Form1 é genérico demais para reconhecer só pelo conteúdo
     const outros = (achados.outros || []).slice(0, 40);
     if (faltam.length && outros.length) {
       for (const o of outros) {
@@ -399,6 +401,28 @@ window.Sincronizar = (function () {
           log(`Abastecimentos: ${novo.registros.filter(r => r.tipo === 'abast').length} abastecimentos e ${novo.registros.filter(r => r.tipo === 'carreg').length} carregamentos · ${dias.join(', ')} (turno C após 00h conta no dia em que começou).`, 'ok');
         }
       });
+      // análise por equipamento (D-1), escrita pela IA → página Análise
+      if (achados.analTodos && window.Analise) await etapa('Análise por equipamento', async () => {
+        const AN = Analise.ARQ, L = achados.analTodos.slice().sort((a, b) => a.f.name.localeCompare(b.f.name));
+        const sig = L.map(x => x.f.name + '|' + x.f.lastModified).join(';') + '|' + Analise.VERSAO;
+        let anterior = null;
+        if (c && c.token) { try { const b = await lerRepoBruto(c, AN); anterior = b ? (await Acesso.readJson(b)).data : null; } catch (e) { if (/token/.test(e.message)) throw e; } }
+        if (!anterior) anterior = Analise.dados || await (async () => { const b = await lerSite(AN); return b ? (await Acesso.readJson(b)).data : null; })();
+        if (anterior && anterior.fonteSig === sig) { log('Análise por equipamento: sem arquivo novo.'); return; }
+        let final = anterior && anterior.dias ? anterior : { dias: {} }, novos = [];
+        for (const x of L) {
+          try {
+            const a = JSON.parse(await x.f.text());
+            const ja = final.dias && final.dias[a.data];
+            if (ja && ja.geradoEm === a.geradoEm) continue;
+            final = Analise.mesclar(final, a); novos.push(a.data);
+          } catch (e) { log(`<b>${esc(x.onde || x.f.name)}</b>: arquivo de análise inválido (${esc(e.message)}) — ignorei.`, 'bad'); }
+        }
+        final.fonteSig = sig;
+        if (!novos.length) { log('Análise por equipamento: os arquivos da pasta já estão publicados.'); if (anterior) anterior.fonteSig = sig; return; }
+        arquivos.push({ path: AN, content: JSON.stringify(await Acesso.encryptJson(final)), anal: final });
+        log(`Análise por equipamento: ${novos.map(d => d.split('-').reverse().join('/')).join(', ')} · ${Object.keys(final.dias).length} dia(s) no histórico.`, 'ok');
+      });
       // preparo de solo (Informativo Operacional Agrícola · Forms)
       if (achados.prep && window.PrepPlanilha) await etapa('Preparo de Solo', async () => {
         const AR = 'preparo.json', f = achados.prep.f, sig = `${f.name}|${f.lastModified}|${PrepPlanilha.VERSAO}|${window.Preparo ? Preparo.VERSAO : 0}`;
@@ -494,6 +518,7 @@ window.Sincronizar = (function () {
       const pi = arquivos.find(a => a.pista); if (pi && window.AviOS) AviOS.definirPistas(pi.pista);
       const oa = arquivos.find(a => a.osa); if (oa && window.AviOS) AviOS.definir(oa.osa); else if (av && window.AviOS) AviOS.aoEntrar();
       const ab = arquivos.find(a => a.abast); if (ab) Fertirrigacao.definirAbast(ab.abast);
+      const an = arquivos.find(a => a.anal); if (an && window.Analise) Analise.definir(an.anal);
       const pp = arquivos.find(a => a.prep); if (pp && window.Preparo) Preparo.definir(pp.prep); if (pp && window.AviOS) AviOS.aoEntrar(); // produção aérea do Informativo entra nas OS por pista
       const hb = arquivos.find(a => a.herb); if (hb && window.Pulverizacao) Pulverizacao.definirHerb(hb.herb);
       if ((fert || pz || av || pp || hb || oa || pi) && window.Layout && Layout.animar) Layout.animar(document);

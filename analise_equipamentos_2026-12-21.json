@@ -1,0 +1,2590 @@
+{
+ "versao": 1,
+ "data": "2026-12-21",
+ "geradoEm": "2026-12-22T09:03:50-03:00",
+ "fonte": "Solinftec SGPA — Relatório de Variáveis Operacionais (COA)",
+ "resumo": "Os pulverizadores ficaram 32,7% do tempo em operação produtiva e a Calda Pronta 23,7%. A maior perda nas duas frotas foi Aguardando Insumos (8,0 h nos pulverizadores e 7,2 h na Calda Pronta), concentrada das 11h às 16h, quando pulverizador e calda esperaram insumo ao mesmo tempo. À noite sobrou calda: das 18h às 23h havia Calda Pronta aguardando pulverizador enquanto só 2 pulverizadores aplicavam. O 10059 não mandou dados no dia e ficou fora da análise.",
+ "grupos": [
+  {
+   "id": "pulv",
+   "nome": "Pulverizadores",
+   "tipo": "pulverizador",
+   "titulo": "Insumo e bicos travaram a frota",
+   "resumo": "Só o 10132 e o 10157 aplicaram (6,3 h de aplicação). O 10095 passou o dia entre Aguardando Insumos (4,6 h) e desobstrução de bicos e sistema (2,9 h), sem aplicar. A aplicação se concentrou das 19h às 23h.",
+   "acao": "Garantir insumo no início do turno e checar bicos e filtros do 10095 antes de liberar o equipamento.",
+   "kpis": {
+    "equip": 3,
+    "horas": 39.1,
+    "produtiva": 32.7,
+    "aguardInsumos": {
+     "h": 8.0,
+     "pct": 20.5
+    },
+    "efOp": 50.3,
+    "efMotor": 80.1,
+    "motorParado": 4.3
+   },
+   "grupos": [
+    {
+     "g": "PRODUTIVA",
+     "h": 12.8,
+     "pct": 32.7
+    },
+    {
+     "g": "GERENCIAL",
+     "h": 10.8,
+     "pct": 27.7
+    },
+    {
+     "g": "AUXILIAR",
+     "h": 10.5,
+     "pct": 26.8
+    },
+    {
+     "g": "OPERACIONAL",
+     "h": 5.0,
+     "pct": 12.8
+    }
+   ],
+   "ofensores": [
+    {
+     "op": "AGUARDANDO INSUMOS",
+     "g": "GERENCIAL",
+     "h": 8.01,
+     "pct": 20.5
+    },
+    {
+     "op": "REFEIÇÃO",
+     "g": "OPERACIONAL",
+     "h": 4.22,
+     "pct": 10.8
+    },
+    {
+     "op": "DESLOCAMENTO",
+     "g": "AUXILIAR",
+     "h": 2.95,
+     "pct": 7.6
+    },
+    {
+     "op": "FALTA OPERADOR",
+     "g": "GERENCIAL",
+     "h": 2.82,
+     "pct": 7.2
+    },
+    {
+     "op": "MUDANCA DE AREA",
+     "g": "AUXILIAR",
+     "h": 2.77,
+     "pct": 7.1
+    },
+    {
+     "op": "DESOBSTRUCAO BICO ENTUPIDO",
+     "g": "AUXILIAR",
+     "h": 2.73,
+     "pct": 7.0
+    },
+    {
+     "op": "REGULAGEM IMPLEMENTO",
+     "g": "AUXILIAR",
+     "h": 0.98,
+     "pct": 2.5
+    }
+   ],
+   "velocidade": [
+    {
+     "op": "APLICACAO HERBICIDA",
+     "vel": 15.7,
+     "h": 6.2
+    },
+    {
+     "op": "DESLOCAMENTO",
+     "vel": 11.1,
+     "h": 2.9
+    },
+    {
+     "op": "MANOBRA TPL",
+     "vel": 6.9,
+     "h": 1.9
+    },
+    {
+     "op": "CATACAO QUIMICA TRATOR",
+     "vel": 11.5,
+     "h": 1.0
+    }
+   ],
+   "motorParado": [
+    {
+     "op": "MUDANCA DE AREA",
+     "h": 1.85
+    },
+    {
+     "op": "DESOBSTRUCAO BICO ENTUPIDO",
+     "h": 1.07
+    },
+    {
+     "op": "AGUARDANDO INSUMOS",
+     "h": 0.38
+    },
+    {
+     "op": "REGULAGEM IMPLEMENTO",
+     "h": 0.2
+    },
+    {
+     "op": "REALIZANDO CHECK LIST",
+     "h": 0.2
+    },
+    {
+     "op": "CALIBRANDO BOMBA DE PULVERIZACAO",
+     "h": 0.16
+    }
+   ],
+   "efHora": [
+    {
+     "h": "08",
+     "v": 52.9
+    },
+    {
+     "h": "09",
+     "v": 40.3
+    },
+    {
+     "h": "10",
+     "v": 68.0
+    },
+    {
+     "h": "11",
+     "v": 22.1
+    },
+    {
+     "h": "12",
+     "v": 38.7
+    },
+    {
+     "h": "13",
+     "v": 57.6
+    },
+    {
+     "h": "14",
+     "v": 25.8
+    },
+    {
+     "h": "15",
+     "v": 39.6
+    },
+    {
+     "h": "16",
+     "v": 37.8
+    },
+    {
+     "h": "17",
+     "v": null
+    },
+    {
+     "h": "18",
+     "v": 64.5
+    },
+    {
+     "h": "19",
+     "v": 100.0
+    },
+    {
+     "h": "20",
+     "v": 47.7
+    },
+    {
+     "h": "21",
+     "v": 92.9
+    },
+    {
+     "h": "22",
+     "v": 76.8
+    },
+    {
+     "h": "23",
+     "v": 71.1
+    }
+   ],
+   "offline": [
+    {
+     "eq": "10059",
+     "motivo": "sem apontamento no dia"
+    }
+   ],
+   "equipamentos": [
+    {
+     "eq": "10132",
+     "tipo": "pulverizador",
+     "status": "ok",
+     "titulo": "Melhor pulverizador do dia",
+     "horas": 15.9,
+     "efOp": 74.0,
+     "efMotor": 94.5,
+     "disp": 100.0,
+     "produtiva": 48.3,
+     "ofensores": [
+      {
+       "op": "MUDANCA DE AREA",
+       "g": "AUXILIAR",
+       "h": 2.29,
+       "pct": 14.4
+      },
+      {
+       "op": "REFEIÇÃO",
+       "g": "OPERACIONAL",
+       "h": 2.07,
+       "pct": 13.0
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "g": "AUXILIAR",
+       "h": 1.56,
+       "pct": 9.8
+      },
+      {
+       "op": "AGUARDANDO INSUMOS",
+       "g": "GERENCIAL",
+       "h": 1.13,
+       "pct": 7.1
+      },
+      {
+       "op": "DESOBSTRUCAO BICO ENTUPIDO",
+       "g": "AUXILIAR",
+       "h": 0.45,
+       "pct": 2.8
+      }
+     ],
+     "vel": [
+      {
+       "op": "APLICACAO HERBICIDA",
+       "vel": 14.8,
+       "h": 3.7
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 10.9,
+       "h": 1.5
+      },
+      {
+       "op": "MANOBRA TPL",
+       "vel": 7.0,
+       "h": 1.3
+      },
+      {
+       "op": "CATACAO QUIMICA TRATOR",
+       "vel": 10.9,
+       "h": 0.3
+      }
+     ],
+     "motorParado": {
+      "h": 2.23,
+      "ops": [
+       {
+        "op": "MUDANCA DE AREA",
+        "h": 1.46
+       },
+       {
+        "op": "DESOBSTRUCAO BICO ENTUPIDO",
+        "h": 0.37
+       },
+       {
+        "op": "AGITANDO CALDA",
+        "h": 0.15
+       },
+       {
+        "op": "SEM APONTAMENTO",
+        "h": 0.11
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "MUDANCA DE AREA",
+         "g": "AUXILIAR",
+         "h": 0.8
+        },
+        {
+         "op": "REALIZANDO CHECK LIST",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.7
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.4
+        },
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "DESOBSTRUCAO BICO ENTUPIDO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "DESOBSTRUCAO BICO ENTUPIDO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "CATACAO QUIMICA TRATOR",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "MUDANCA DE AREA",
+         "g": "AUXILIAR",
+         "h": 0.6
+        },
+        {
+         "op": "CATACAO QUIMICA TRATOR",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "MUDANCA DE AREA",
+         "g": "AUXILIAR",
+         "h": 0.7
+        },
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "17",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.8
+        },
+        {
+         "op": "REALIZANDO CHECK LIST",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "18",
+       "ops": [
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "ABASTECIMENTO COMBUSTIVEL",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "19",
+       "ops": [
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "20",
+       "ops": [
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "21",
+       "ops": [
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "22",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.4
+        },
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "23",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.6
+        },
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "MUDANCA DE AREA",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      }
+     ],
+     "analise": "Aplicou 3,8 h a 14,8 km/h, com 74% de Eficiência Operacional e 94,5% de Eficiência do Motor. Perdeu 2,3 h em Mudança de Área, 1,5 h dela parada com motor ligado. A aplicação rendeu mais à noite, das 18h às 22h.",
+     "acao": "Conferir com a liderança por que a mudança de área ficou parada com motor ligado."
+    },
+    {
+     "eq": "10157",
+     "tipo": "pulverizador",
+     "status": "warn",
+     "titulo": "Falta de operador à tarde",
+     "horas": 15.2,
+     "efOp": 49.0,
+     "efMotor": 92.6,
+     "disp": 100.0,
+     "produtiva": 33.3,
+     "ofensores": [
+      {
+       "op": "FALTA OPERADOR",
+       "g": "GERENCIAL",
+       "h": 2.82,
+       "pct": 18.5
+      },
+      {
+       "op": "AGUARDANDO INSUMOS",
+       "g": "GERENCIAL",
+       "h": 2.26,
+       "pct": 14.8
+      },
+      {
+       "op": "REFEIÇÃO",
+       "g": "OPERACIONAL",
+       "h": 2.15,
+       "pct": 14.1
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "g": "AUXILIAR",
+       "h": 1.02,
+       "pct": 6.7
+      },
+      {
+       "op": "REGULAGEM IMPLEMENTO",
+       "g": "AUXILIAR",
+       "h": 0.89,
+       "pct": 5.9
+      }
+     ],
+     "vel": [
+      {
+       "op": "APLICACAO HERBICIDA",
+       "vel": 17.1,
+       "h": 2.5
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 11.7,
+       "h": 1.0
+      },
+      {
+       "op": "CATACAO QUIMICA TRATOR",
+       "vel": 11.7,
+       "h": 0.7
+      },
+      {
+       "op": "MANOBRA TPL",
+       "vel": 6.6,
+       "h": 0.6
+      }
+     ],
+     "motorParado": {
+      "h": 1.08,
+      "ops": [
+       {
+        "op": "MUDANCA DE AREA",
+        "h": 0.39
+       },
+       {
+        "op": "REALIZANDO CHECK LIST",
+        "h": 0.19
+       },
+       {
+        "op": "REGULAGEM IMPLEMENTO",
+        "h": 0.17
+       },
+       {
+        "op": "CALIBRANDO BOMBA DE PULVERIZACAO",
+        "h": 0.16
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "REALIZANDO CHECK LIST",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.8
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "CATACAO QUIMICA TRATOR",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.7
+        },
+        {
+         "op": "CATACAO QUIMICA TRATOR",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "MUDANCA DE AREA",
+         "g": "AUXILIAR",
+         "h": 0.5
+        },
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.4
+        },
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "REGULAGEM IMPLEMENTO",
+         "g": "AUXILIAR",
+         "h": 0.8
+        },
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "FALTA OPERADOR",
+         "g": "GERENCIAL",
+         "h": 0.6
+        },
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "FALTA OPERADOR",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "17",
+       "ops": [
+        {
+         "op": "FALTA OPERADOR",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "18",
+       "ops": [
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "FALTA OPERADOR",
+         "g": "GERENCIAL",
+         "h": 0.2
+        },
+        {
+         "op": "CALIBRANDO BOMBA DE PULVERIZACAO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "REALIZANDO CHECK LIST",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "19",
+       "ops": [
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "20",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "21",
+       "ops": [
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "REALIZANDO CHECK LIST",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "22",
+       "ops": [
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "23",
+       "ops": [
+        {
+         "op": "APLICACAO HERBICIDA",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "ABASTECIMENTO DE CALDA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      }
+     ],
+     "analise": "Ficou 2,8 h em Falta Operador, das 15h às 17h, e 2,3 h Aguardando Insumos, às 09h e às 14h. Aplicou 2,5 h a 17,1 km/h, acima dos outros. Só voltou a aplicar com regularidade a partir das 19h.",
+     "acao": "Cobrir a falta de operador da tarde e conferir a velocidade de aplicação com a recomendação da calda."
+    },
+    {
+     "eq": "10095",
+     "tipo": "pulverizador",
+     "status": "bad",
+     "titulo": "Não aplicou no dia",
+     "horas": 7.9,
+     "efOp": 4.8,
+     "efMotor": 26.9,
+     "disp": 100.0,
+     "produtiva": 0.0,
+     "ofensores": [
+      {
+       "op": "AGUARDANDO INSUMOS",
+       "g": "GERENCIAL",
+       "h": 4.63,
+       "pct": 58.5
+      },
+      {
+       "op": "DESOBSTRUCAO BICO ENTUPIDO",
+       "g": "AUXILIAR",
+       "h": 2.28,
+       "pct": 28.9
+      },
+      {
+       "op": "DESOBSTRUCAO DO SISTEMA",
+       "g": "AUXILIAR",
+       "h": 0.61,
+       "pct": 7.7
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "g": "AUXILIAR",
+       "h": 0.38,
+       "pct": 4.8
+      },
+      {
+       "op": "REALIZANDO CHECK LIST",
+       "g": "OPERACIONAL",
+       "h": 0.01,
+       "pct": 0.1
+      }
+     ],
+     "vel": [
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 10.0,
+       "h": 0.4
+      }
+     ],
+     "motorParado": {
+      "h": 1.03,
+      "ops": [
+       {
+        "op": "DESOBSTRUCAO BICO ENTUPIDO",
+        "h": 0.7
+       },
+       {
+        "op": "AGUARDANDO INSUMOS",
+        "h": 0.28
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "DESOBSTRUCAO BICO ENTUPIDO",
+         "g": "AUXILIAR",
+         "h": 0.6
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "DESOBSTRUCAO BICO ENTUPIDO",
+         "g": "AUXILIAR",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "DESOBSTRUCAO BICO ENTUPIDO",
+         "g": "AUXILIAR",
+         "h": 0.6
+        },
+        {
+         "op": "DESOBSTRUCAO DO SISTEMA",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.7
+        },
+        {
+         "op": "DESOBSTRUCAO DO SISTEMA",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.9
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "DESOBSTRUCAO BICO ENTUPIDO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      }
+     ],
+     "analise": "Das 08h às 10h ficou desobstruindo bico e sistema (2,9 h) e das 11h às 15h Aguardando Insumos (4,6 h). Não teve nenhuma hora de aplicação e a Eficiência do Motor foi de 26,9%. Parou de mandar dados às 16h.",
+     "acao": "Manutenção revisa bicos, filtros e linhas antes do próximo turno."
+    }
+   ]
+  },
+  {
+   "id": "calda",
+   "nome": "Calda Pronta",
+   "tipo": "calda",
+   "titulo": "Calda sobrando, insumo faltando",
+   "resumo": "A Calda Pronta ficou 7,2 h Aguardando Pulverizador e 7,2 h Aguardando Insumos, contra 1,8 h abastecendo os pulverizadores. O 30171 ficou quase só aguardando insumos das 10h às 16h e parou de mandar dados às 16h.",
+   "acao": "Ajustar o número de caldas ao número de pulverizadores aplicando e resolver o abastecimento de insumos da base.",
+   "kpis": {
+    "equip": 3,
+    "horas": 41.0,
+    "produtiva": 23.7,
+    "aguardInsumos": {
+     "h": 7.2,
+     "pct": 17.4
+    },
+    "efOp": 43.2,
+    "efMotor": 77.9,
+    "motorParado": 7.9
+   },
+   "grupos": [
+    {
+     "g": "GERENCIAL",
+     "h": 15.0,
+     "pct": 36.5
+    },
+    {
+     "g": "AUXILIAR",
+     "h": 12.7,
+     "pct": 30.9
+    },
+    {
+     "g": "PRODUTIVA",
+     "h": 9.7,
+     "pct": 23.7
+    },
+    {
+     "g": "OPERACIONAL",
+     "h": 3.6,
+     "pct": 8.6
+    },
+    {
+     "g": "MANUTENCAO",
+     "h": 0.1,
+     "pct": 0.2
+    },
+    {
+     "g": "FATORES CLIMÁTICOS",
+     "h": 0.0,
+     "pct": 0.0
+    }
+   ],
+   "ofensores": [
+    {
+     "op": "AGITANDO CALDA",
+     "g": "AUXILIAR",
+     "h": 7.34,
+     "pct": 17.9
+    },
+    {
+     "op": "AGUARDANDO PULVERIZADOR",
+     "g": "GERENCIAL",
+     "h": 7.24,
+     "pct": 17.6
+    },
+    {
+     "op": "AGUARDANDO INSUMOS",
+     "g": "GERENCIAL",
+     "h": 7.16,
+     "pct": 17.4
+    },
+    {
+     "op": "REFEIÇÃO",
+     "g": "OPERACIONAL",
+     "h": 3.1,
+     "pct": 7.6
+    },
+    {
+     "op": "PREPARO DE CALDA",
+     "g": "AUXILIAR",
+     "h": 2.54,
+     "pct": 6.2
+    },
+    {
+     "op": "LAVANDO EQUIPAMENTO EM CAMPO",
+     "g": "AUXILIAR",
+     "h": 1.28,
+     "pct": 3.1
+    },
+    {
+     "op": "ABASTECIMENTO DE AGUA",
+     "g": "AUXILIAR",
+     "h": 0.73,
+     "pct": 1.8
+    }
+   ],
+   "velocidade": [
+    {
+     "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+     "vel": 26.2,
+     "h": 5.5
+    },
+    {
+     "op": "ABASTECIMENTO APLICACAO HERBICIDA CALDA PRONTA",
+     "vel": 24.0,
+     "h": 1.7
+    },
+    {
+     "op": "DESLOCAMENTO",
+     "vel": 61.7,
+     "h": 0.6
+    },
+    {
+     "op": "DESLOCAMENTO VAZIO CALDA PRONTA",
+     "vel": 27.1,
+     "h": 0.2
+    },
+    {
+     "op": "MANOBRA TPL",
+     "vel": 2.5,
+     "h": 0.1
+    }
+   ],
+   "motorParado": [
+    {
+     "op": "AGITANDO CALDA",
+     "h": 4.63
+    },
+    {
+     "op": "PREPARO DE CALDA",
+     "h": 1.29
+    },
+    {
+     "op": "AGUARDANDO PULVERIZADOR",
+     "h": 0.58
+    },
+    {
+     "op": "LAVANDO EQUIPAMENTO EM CAMPO",
+     "h": 0.54
+    },
+    {
+     "op": "AGUARDANDO INSUMOS",
+     "h": 0.25
+    },
+    {
+     "op": "SEM APONTAMENTO",
+     "h": 0.17
+    }
+   ],
+   "efHora": [
+    {
+     "h": "07",
+     "v": 60.9
+    },
+    {
+     "h": "08",
+     "v": 68.0
+    },
+    {
+     "h": "09",
+     "v": 76.5
+    },
+    {
+     "h": "10",
+     "v": 39.0
+    },
+    {
+     "h": "11",
+     "v": 44.6
+    },
+    {
+     "h": "12",
+     "v": 9.6
+    },
+    {
+     "h": "13",
+     "v": 13.3
+    },
+    {
+     "h": "14",
+     "v": 33.5
+    },
+    {
+     "h": "15",
+     "v": 11.8
+    },
+    {
+     "h": "16",
+     "v": 39.4
+    },
+    {
+     "h": "17",
+     "v": 76.5
+    },
+    {
+     "h": "18",
+     "v": 59.5
+    },
+    {
+     "h": "19",
+     "v": 27.1
+    },
+    {
+     "h": "20",
+     "v": 17.3
+    },
+    {
+     "h": "21",
+     "v": 75.1
+    },
+    {
+     "h": "22",
+     "v": 63.6
+    },
+    {
+     "h": "23",
+     "v": 57.4
+    }
+   ],
+   "offline": [],
+   "equipamentos": [
+    {
+     "eq": "30153",
+     "tipo": "calda",
+     "status": "warn",
+     "titulo": "Calda ativa, mas com espera",
+     "horas": 16.3,
+     "efOp": 57.3,
+     "efMotor": 84.5,
+     "disp": 99.9,
+     "produtiva": 27.8,
+     "ofensores": [
+      {
+       "op": "AGITANDO CALDA",
+       "g": "AUXILIAR",
+       "h": 4.31,
+       "pct": 26.5
+      },
+      {
+       "op": "REFEIÇÃO",
+       "g": "OPERACIONAL",
+       "h": 2.06,
+       "pct": 12.7
+      },
+      {
+       "op": "AGUARDANDO PULVERIZADOR",
+       "g": "GERENCIAL",
+       "h": 1.48,
+       "pct": 9.1
+      },
+      {
+       "op": "AGUARDANDO INSUMOS",
+       "g": "GERENCIAL",
+       "h": 1.17,
+       "pct": 7.2
+      },
+      {
+       "op": "PREPARO DE CALDA",
+       "g": "AUXILIAR",
+       "h": 0.82,
+       "pct": 5.1
+      }
+     ],
+     "vel": [
+      {
+       "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+       "vel": 26.2,
+       "h": 3.4
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 72.1,
+       "h": 0.4
+      }
+     ],
+     "motorParado": {
+      "h": 3.65,
+      "ops": [
+       {
+        "op": "AGITANDO CALDA",
+        "h": 2.44
+       },
+       {
+        "op": "PREPARO DE CALDA",
+        "h": 0.68
+       },
+       {
+        "op": "AGUARDANDO PULVERIZADOR",
+        "h": 0.23
+       },
+       {
+        "op": "ABASTECIMENTO DE AGUA",
+        "h": 0.12
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "07",
+       "ops": [
+        {
+         "op": "REALIZANDO CHECK LIST",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "ABASTECIMENTO COMBUSTIVEL",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.6
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "ABASTECIMENTO DE AGUA",
+         "g": "AUXILIAR",
+         "h": 0.5
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.8
+        },
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "PREPARO DE CALDA",
+         "g": "AUXILIAR",
+         "h": 0.7
+        },
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.7
+        },
+        {
+         "op": "PREPARO DE CALDA",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "FALTA OPERADOR",
+         "g": "GERENCIAL",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "17",
+       "ops": [
+        {
+         "op": "FALTA OPERADOR",
+         "g": "GERENCIAL",
+         "h": 0.5
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.3
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "18",
+       "ops": [
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.5
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "19",
+       "ops": [
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.7
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "20",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "21",
+       "ops": [
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.7
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "22",
+       "ops": [
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.6
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "23",
+       "ops": [
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.7
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.1
+        }
+       ]
+      }
+     ],
+     "analise": "Foi a calda com mais deslocamento carregado (3,4 h a 26,2 km/h). Passou 4,3 h agitando calda, 2,4 h dela parada com motor ligado, e 1,5 h Aguardando Pulverizador. O deslocamento de 72 km/h em 0,4 h parece salto de GPS.",
+     "acao": "Conferir o GPS do 30153 e reduzir o tempo agitando calda parada."
+    },
+    {
+     "eq": "30072",
+     "tipo": "calda",
+     "status": "warn",
+     "titulo": "Calda esperando pulverizador",
+     "horas": 16.2,
+     "efOp": 43.5,
+     "efMotor": 83.4,
+     "disp": 100.0,
+     "produtiva": 28.2,
+     "ofensores": [
+      {
+       "op": "AGUARDANDO PULVERIZADOR",
+       "g": "GERENCIAL",
+       "h": 5.76,
+       "pct": 35.5
+      },
+      {
+       "op": "AGITANDO CALDA",
+       "g": "AUXILIAR",
+       "h": 2.48,
+       "pct": 15.3
+      },
+      {
+       "op": "PREPARO DE CALDA",
+       "g": "AUXILIAR",
+       "h": 1.72,
+       "pct": 10.6
+      },
+      {
+       "op": "REFEIÇÃO",
+       "g": "OPERACIONAL",
+       "h": 1.04,
+       "pct": 6.4
+      },
+      {
+       "op": "AGUARDANDO INSUMOS",
+       "g": "GERENCIAL",
+       "h": 0.42,
+       "pct": 2.6
+      }
+     ],
+     "vel": [
+      {
+       "op": "ABASTECIMENTO APLICACAO HERBICIDA CALDA PRONTA",
+       "vel": 24.0,
+       "h": 1.7
+      },
+      {
+       "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+       "vel": 28.7,
+       "h": 1.5
+      },
+      {
+       "op": "DESLOCAMENTO VAZIO CALDA PRONTA",
+       "vel": 27.1,
+       "h": 0.2
+      },
+      {
+       "op": "MANOBRA TPL",
+       "vel": 2.5,
+       "h": 0.1
+      }
+     ],
+     "motorParado": {
+      "h": 3.17,
+      "ops": [
+       {
+        "op": "AGITANDO CALDA",
+        "h": 1.98
+       },
+       {
+        "op": "PREPARO DE CALDA",
+        "h": 0.61
+       },
+       {
+        "op": "AGUARDANDO PULVERIZADOR",
+        "h": 0.36
+       },
+       {
+        "op": "SEM APONTAMENTO",
+        "h": 0.1
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "07",
+       "ops": [
+        {
+         "op": "ABASTECIMENTO APLICACAO HERBICIDA CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "ABASTECIMENTO APLICACAO HERBICIDA CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.5
+        },
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.4
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.7
+        },
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.8
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.7
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.7
+        },
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.6
+        },
+        {
+         "op": "ABASTECIMENTO APLICACAO HERBICIDA CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "MANOBRA TPL",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "ABASTECIMENTO APLICACAO HERBICIDA CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "PREPARO DE CALDA",
+         "g": "AUXILIAR",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "PREPARO DE CALDA",
+         "g": "AUXILIAR",
+         "h": 0.8
+        },
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "TROCA DE TURNO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "17",
+       "ops": [
+        {
+         "op": "CARREGANDO INSUMOS",
+         "g": "PRODUTIVA",
+         "h": 0.7
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.3
+        }
+       ]
+      },
+      {
+       "h": "18",
+       "ops": [
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.8
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "19",
+       "ops": [
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.8
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "20",
+       "ops": [
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.7
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "21",
+       "ops": [
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.4
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "22",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.6
+        },
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "23",
+       "ops": [
+        {
+         "op": "AGUARDANDO PULVERIZADOR",
+         "g": "GERENCIAL",
+         "h": 0.7
+        },
+        {
+         "op": "DESLOCAMENTO VAZIO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "REFEIÇÃO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        }
+       ]
+      }
+     ],
+     "analise": "Ficou 5,8 h Aguardando Pulverizador: às 10h, às 12h–13h e quase toda a noite, das 18h às 23h. Nesse período os pulverizadores aplicavam, então havia calda sobrando. Abasteceu os pulverizadores por 1,8 h.",
+     "acao": "Remanejar o 30072 quando houver menos pulverizadores aplicando."
+    },
+    {
+     "eq": "30171",
+     "tipo": "calda",
+     "status": "bad",
+     "titulo": "Parado por falta de insumo",
+     "horas": 8.6,
+     "efOp": 16.0,
+     "efMotor": 55.2,
+     "disp": 99.0,
+     "produtiva": 7.4,
+     "ofensores": [
+      {
+       "op": "AGUARDANDO INSUMOS",
+       "g": "GERENCIAL",
+       "h": 5.57,
+       "pct": 64.9
+      },
+      {
+       "op": "LAVANDO EQUIPAMENTO EM CAMPO",
+       "g": "AUXILIAR",
+       "h": 1.28,
+       "pct": 14.8
+      },
+      {
+       "op": "AGITANDO CALDA",
+       "g": "AUXILIAR",
+       "h": 0.54,
+       "pct": 6.3
+      },
+      {
+       "op": "ABASTECIMENTO DE AGUA",
+       "g": "AUXILIAR",
+       "h": 0.23,
+       "pct": 2.7
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "g": "AUXILIAR",
+       "h": 0.18,
+       "pct": 2.1
+      }
+     ],
+     "vel": [
+      {
+       "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+       "vel": 20.1,
+       "h": 0.6
+      },
+      {
+       "op": "DESLOCAMENTO",
+       "vel": 41.1,
+       "h": 0.2
+      }
+     ],
+     "motorParado": {
+      "h": 1.04,
+      "ops": [
+       {
+        "op": "LAVANDO EQUIPAMENTO EM CAMPO",
+        "h": 0.54
+       },
+       {
+        "op": "AGITANDO CALDA",
+        "h": 0.21
+       },
+       {
+        "op": "AGUARDANDO INSUMOS",
+        "h": 0.18
+       },
+       {
+        "op": "SEM APONTAMENTO",
+        "h": 0.07
+       }
+      ]
+     },
+     "horas24": [
+      {
+       "h": "07",
+       "ops": [
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.1
+        },
+        {
+         "op": "SEM APONTAMENTO",
+         "g": "OPERACIONAL",
+         "h": 0.1
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "08",
+       "ops": [
+        {
+         "op": "AGITANDO CALDA",
+         "g": "AUXILIAR",
+         "h": 0.4
+        },
+        {
+         "op": "LAVANDO EQUIPAMENTO EM CAMPO",
+         "g": "AUXILIAR",
+         "h": 0.4
+        },
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.1
+        },
+        {
+         "op": "LAVAGEM DE EQUIPAMENTO",
+         "g": "MANUTENCAO",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "09",
+       "ops": [
+        {
+         "op": "DESLOCAMENTO CARREGADO CALDA PRONTA",
+         "g": "PRODUTIVA",
+         "h": 0.4
+        },
+        {
+         "op": "ABASTECIMENTO DE AGUA",
+         "g": "AUXILIAR",
+         "h": 0.2
+        },
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.2
+        },
+        {
+         "op": "DESLOCAMENTO",
+         "g": "AUXILIAR",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "10",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "11",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "12",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "13",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.9
+        },
+        {
+         "op": "LAVANDO EQUIPAMENTO EM CAMPO",
+         "g": "AUXILIAR",
+         "h": 0.1
+        }
+       ]
+      },
+      {
+       "h": "14",
+       "ops": [
+        {
+         "op": "LAVANDO EQUIPAMENTO EM CAMPO",
+         "g": "AUXILIAR",
+         "h": 0.8
+        },
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.2
+        }
+       ]
+      },
+      {
+       "h": "15",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 1.0
+        }
+       ]
+      },
+      {
+       "h": "16",
+       "ops": [
+        {
+         "op": "AGUARDANDO INSUMOS",
+         "g": "GERENCIAL",
+         "h": 0.3
+        }
+       ]
+      }
+     ],
+     "analise": "Ficou 5,6 h Aguardando Insumos, quase sem interrupção das 10h às 16h, e 1,3 h lavando o equipamento em campo. A Eficiência Operacional foi de 16% e o último dado chegou às 16h.",
+     "acao": "Verificar com a base de insumos a falta das 10h às 16h e se o 30171 voltou a operar."
+    }
+   ]
+  }
+ ],
+ "cruzamento": {
+  "resumo": "O comparativo hora a hora mostra dois desencontros: das 11h às 16h faltou insumo para pulverizador e calda ao mesmo tempo, e à noite a calda ficou esperando pulverizador. Às 09h o 10157 aguardava insumos enquanto o 30072 e o 30153 estavam com calda pronta agitando.",
+  "pulv": [
+   "10132",
+   "10157",
+   "10095"
+  ],
+  "calda": [
+   "30153",
+   "30072",
+   "30171"
+  ],
+  "achados": [
+   {
+    "id": "insumo_geral",
+    "nivel": "bad",
+    "titulo": "Falta de insumo nas duas pontas",
+    "horas": [
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16"
+    ],
+    "faixas": [
+     "11h–16h"
+    ],
+    "eqs": [
+     "10095",
+     "30171",
+     "10157",
+     "30153",
+     "10132"
+    ],
+    "contexto": [],
+    "texto": "Pulverizadores e caldas apontaram Aguardando Insumos na mesma hora. Não é falta de calda pronta no campo: o insumo não chegou na base.",
+    "acao": "A liderança confere com o almoxarifado e a logística o motivo da falta nesse horário."
+   },
+   {
+    "id": "descasamento",
+    "nivel": "warn",
+    "titulo": "Pulverizador aguardando insumos com calda disponível",
+    "horas": [
+     "09",
+     "11",
+     "12",
+     "13",
+     "14",
+     "16"
+    ],
+    "faixas": [
+     "09h",
+     "11h–14h",
+     "16h"
+    ],
+    "eqs": [
+     "10157",
+     "30153",
+     "30072",
+     "10095",
+     "10132"
+    ],
+    "contexto": [],
+    "texto": "Um pulverizador apontou Aguardando Insumos enquanto havia caldas agitando ou aguardando pulverizador. A calda estava pronta, mas não chegou ao pulverizador, ou o apontamento não corresponde à espera real.",
+    "acao": "Conferir com os operadores e o líder qual foi a espera real e melhorar a comunicação calda × pulverizador."
+   },
+   {
+    "id": "carregando",
+    "nivel": "info",
+    "titulo": "Pulverizador aguardando enquanto a calda carrega insumos",
+    "horas": [
+     "15",
+     "16",
+     "17"
+    ],
+    "faixas": [
+     "15h–17h"
+    ],
+    "eqs": [
+     "10157",
+     "10095",
+     "30153",
+     "30072",
+     "10132"
+    ],
+    "contexto": [],
+    "texto": "Enquanto os pulverizadores aguardavam insumos, as caldas estavam carregando insumos ou preparando calda: é o tempo do ciclo de reabastecimento.",
+    "acao": "Antecipar o preparo da calda para que fique pronta antes de o pulverizador esvaziar."
+   },
+   {
+    "id": "calda_espera",
+    "nivel": "warn",
+    "titulo": "Calda Pronta aguardando pulverizador",
+    "horas": [
+     "09",
+     "10",
+     "12",
+     "13",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23"
+    ],
+    "faixas": [
+     "09h–10h",
+     "12h–13h",
+     "18h–23h"
+    ],
+    "eqs": [
+     "10157",
+     "10095",
+     "30072",
+     "30153",
+     "10132"
+    ],
+    "contexto": [
+     "Refeição",
+     "Aguardando insumos",
+     "Abastecimento de calda",
+     "Desobstrucao bico entupido"
+    ],
+    "texto": "Calda Pronta apontou Aguardando Pulverizador. Nesses horários os pulverizadores que não aplicavam estavam em refeição, aguardando insumos, abastecendo ou desobstruindo bicos; à noite, com 2 pulverizadores aplicando, uma calda ficou sobrando.",
+    "acao": "Dimensionar as caldas pelo número de pulverizadores aplicando e escalonar as refeições."
+   }
+  ]
+ }
+}

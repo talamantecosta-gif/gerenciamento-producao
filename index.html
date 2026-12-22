@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="pulverizacao.css?v=20261218b">
   <link rel="stylesheet" href="aviacao.css?v=20261217a">
   <link rel="stylesheet" href="preparo.css?v=20261202a">
+  <link rel="stylesheet" href="analise.css?v=20261222a">
 </head>
 <body class="auth-locked lay">
 
@@ -29,6 +30,7 @@
     <a href="#pulv" data-p="pulv" aria-label="Pulverização"><i class="fa-solid fa-spray-can-sparkles"></i><span class="tip">Pulverização</span></a>
     <a href="#avi" data-p="avi" aria-label="Aviação"><i class="fa-solid fa-plane"></i><span class="tip">Aviação · aplicação aérea</span></a>
     <a href="#prep" data-p="prep" aria-label="PPT"><i class="fa-solid fa-tractor"></i><span class="tip">PPT</span></a>
+    <a href="#ana" data-p="ana" aria-label="Análise por equipamento"><i class="fa-solid fa-magnifying-glass-chart"></i><span class="tip">Análise por equipamento (IA)</span></a>
     <!-- próximas páginas: adubação, herbicida… -->
     <span class="rail__sp"></span>
     <button id="btnSair" aria-label="Sair"><i class="fa-solid fa-right-from-bracket"></i><span class="tip">Sair</span></button>
@@ -311,6 +313,17 @@
           <article class="card" style="margin-top:14px"><div class="pz-tab" id="ppTab"></div></article>
         </section>
       </div>
+      <!-- =============================== ANÁLISE POR EQUIPAMENTO =============================== -->
+      <div class="page" data-p="ana" data-titulo="Análise por equipamento">
+        <div class="ph">
+          <div><small><span class="dot"></span><span id="anData">Análise por equipamento</span></small><h1>Análise por equipamento</h1></div>
+        </div>
+        <section class="section section--first" id="anTopo" data-nome="Análise">
+          <div class="an-top"><div class="pv-seg" id="anVer" role="tablist" aria-label="Visão da análise"><span class="ind"></span></div><div class="ft-dianav" id="anNav"></div></div>
+          <div id="anResGeral" style="margin-top:14px"></div>
+          <div id="anCorpo"></div>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -335,7 +348,7 @@
   <script src="abastecimentos-planilha.js?v=20261202a"></script>
   <script src="pulverizacao-planilha.js?v=20261218b"></script>
   <script src="herbicida-planilha.js?v=20261202a"></script>
-  <script src="fertirrigacao.js?v=20261210b"></script>
+  <script src="fertirrigacao.js?v=20261222a"></script>
   <script src="pulverizacao.js?v=20261202a"></script>
   <script src="aviacao-planilha.js?v=20261202a"></script>
   <script src="pistaaerea-planilha.js?v=20261218a"></script>
@@ -344,6 +357,7 @@
   <script src="aviacao-os.js?v=20261218a"></script>
   <script src="preparo-planilha.js?v=20261202a"></script>
   <script src="preparo.js?v=20261202a"></script>
-  <script src="sincronizar.js?v=20261218c"></script>
+  <script src="analise.js?v=20261222a"></script>
+  <script src="sincronizar.js?v=20261222a"></script>
 </body>
 </html>
