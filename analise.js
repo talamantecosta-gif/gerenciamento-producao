@@ -32,7 +32,8 @@ window.Analise = (function () {
   const grupos = () => (A() && A().grupos) || [];
   const visoes = () => {
     const g = grupos(), v = g.map(x => [x.id, 'Análise · ' + x.nome]);
-    if (A() && A().cruzamento && g.some(x => x.id === 'pulv') && g.some(x => x.id === 'calda')) v.push(['cruz', 'Pulverizador × Calda Pronta']);
+    // o comparativo fica logo depois da Calda Pronta
+    if (A() && A().cruzamento && g.some(x => x.id === 'pulv') && g.some(x => x.id === 'calda')) v.splice(v.findIndex(x => x[0] === 'calda') + 1, 0, ['cruz', 'Pulverizador × Calda Pronta']);
     return v;
   };
 
@@ -232,12 +233,19 @@ window.Analise = (function () {
     const g = grupos().find(x => x.id === S.ver);
     if (g) pGrupo(g); else el.innerHTML = '<div class="ft-vazio">Sem dados para esta visão.</div>';
   }
-  function tudo() { if (!D || !U) return; if (!S.dia) S.dia = dias().pop() || null; pTopo(); corpo(); }
+  /* "Atualizado …" do topo: nesta página, a hora da última publicação da análise; nas outras, a da própria página */
+  let naPag = false, chipAnt = null;
+  function chip() {
+    const c = $('#ftChip span'); if (!c) return;
+    if (naPag && D && D.geradoEm) { if (chipAnt == null) chipAnt = c.textContent; c.textContent = 'Atualizado ' + new Date(D.geradoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+    else if (!naPag && chipAnt != null) { c.textContent = chipAnt; chipAnt = null; }
+  }
+  function tudo() { if (!D || !U) return; if (!S.dia) S.dia = dias().pop() || null; pTopo(); corpo(); chip(); }
 
   function montar() { U = Fertirrigacao.util; tudo(); montado = true; }
   if (window.Layout) {
     const ant = Layout.aoEntrar;
-    Layout.aoEntrar = pg => { if (typeof ant === 'function') ant(pg); if (pg.dataset.p === 'ana') aoEntrar(); };
+    Layout.aoEntrar = pg => { if (typeof ant === 'function') ant(pg); naPag = pg.dataset.p === 'ana'; if (naPag) aoEntrar(); else chip(); };
   }
   function aoEntrar() { if (D && montado) tudo(); }
   async function iniciar(dados) {

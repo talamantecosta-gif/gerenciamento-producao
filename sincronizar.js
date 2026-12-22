@@ -408,7 +408,9 @@ window.Sincronizar = (function () {
         let anterior = null;
         if (c && c.token) { try { const b = await lerRepoBruto(c, AN); anterior = b ? await Analise.desempacotar((await Acesso.readJson(b)).data) : null; } catch (e) { throw new Error('não consegui ler o histórico já publicado (' + e.message + ') — nada foi gravado, para não perder os dias anteriores'); } }
         if (!anterior) anterior = (Analise.dados && Object.keys(Analise.dados.dias || {}).length ? Analise.dados : null) || await (async () => { const b = await lerSite(AN); return b ? await Analise.desempacotar((await Acesso.readJson(b)).data) : null; })();
-        if (anterior && anterior.fonteSig === sig) { log('Análise por equipamento: sem arquivo novo.'); return; }
+        // nada novo para publicar, mas a tela pode ter sido aberta antes da última publicação: mostra o que está publicado
+        const mostrar = () => { if (anterior && anterior.geradoEm && (!Analise.dados || Analise.dados.geradoEm !== anterior.geradoEm)) { Analise.definir(anterior); log('Análise por equipamento: esta tela estava desatualizada e agora mostra a última publicação.', 'ok'); } };
+        if (anterior && anterior.fonteSig === sig) { log(`Análise por equipamento: já publicada em ${new Date(anterior.geradoEm).toLocaleString('pt-BR')} · nada novo para enviar.`); mostrar(); return; }
         let final = anterior && anterior.dias ? anterior : { dias: {} }, novos = [];
         for (const x of L) {
           try {
@@ -418,7 +420,7 @@ window.Sincronizar = (function () {
           } catch (e) { log(`<b>${esc(x.onde || x.f.name)}</b>: arquivo de análise inválido (${esc(e.message)}) — ignorei.`, 'bad'); }
         }
         final.fonteSig = sig;
-        if (!novos.length) { log('Análise por equipamento: os arquivos da pasta já estão publicados.'); if (anterior) anterior.fonteSig = sig; return; }
+        if (!novos.length) { log('Análise por equipamento: os arquivos da pasta já estão publicados.'); if (anterior) anterior.fonteSig = sig; mostrar(); return; }
         arquivos.push({ path: AN, content: JSON.stringify(await Acesso.encryptJson(await Analise.empacotar(final))), anal: final });
         log(`Análise por equipamento: ${novos.map(d => d.split('-').reverse().join('/')).join(', ')} · ${Object.keys(final.dias).length} dia(s) no histórico.`, 'ok');
       });
