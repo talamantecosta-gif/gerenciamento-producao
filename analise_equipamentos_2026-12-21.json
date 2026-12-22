@@ -1,7 +1,7 @@
 {
  "versao": 1,
  "data": "2026-12-21",
- "geradoEm": "2026-12-22T09:49:44-03:00",
+ "geradoEm": "2026-12-22T09:59:38-03:00",
  "fonte": "Solinftec SGPA — Relatório de Variáveis Operacionais (COA)",
  "resumo": "",
  "grupos": [
@@ -22,7 +22,8 @@
     },
     "efOp": 50.3,
     "efMotor": 80.1,
-    "motorParado": 4.3
+    "motorParado": 2.1,
+    "motorParadoPct": 11.0
    },
    "grupos": [
     {
@@ -114,28 +115,34 @@
    ],
    "motorParado": [
     {
-     "op": "MUDANCA DE AREA",
-     "h": 1.85
-    },
-    {
      "op": "DESOBSTRUCAO BICO ENTUPIDO",
-     "h": 1.07
+     "h": 1.07,
+     "pct": 39.1
     },
     {
      "op": "AGUARDANDO INSUMOS",
-     "h": 0.38
-    },
-    {
-     "op": "REGULAGEM IMPLEMENTO",
-     "h": 0.2
+     "h": 0.38,
+     "pct": 4.8
     },
     {
      "op": "REALIZANDO CHECK LIST",
-     "h": 0.2
+     "h": 0.2,
+     "pct": 32.0
     },
     {
      "op": "CALIBRANDO BOMBA DE PULVERIZACAO",
-     "h": 0.16
+     "h": 0.16,
+     "pct": 100.0
+    },
+    {
+     "op": "REFEIÇÃO",
+     "h": 0.14,
+     "pct": 3.4
+    },
+    {
+     "op": "SEM APONTAMENTO",
+     "h": 0.11,
+     "pct": 100.0
     }
    ],
    "efHora": [
@@ -177,7 +184,7 @@
     },
     {
      "h": "17",
-     "v": null
+     "v": 0.0
     },
     {
      "h": "18",
@@ -277,24 +284,90 @@
        "h": 0.3
       }
      ],
+     "efHora": [
+      {
+       "h": "08",
+       "v": 90.8
+      },
+      {
+       "h": "09",
+       "v": 100.0
+      },
+      {
+       "h": "10",
+       "v": 97.0
+      },
+      {
+       "h": "11",
+       "v": 31.4
+      },
+      {
+       "h": "12",
+       "v": 59.3
+      },
+      {
+       "h": "13",
+       "v": 92.1
+      },
+      {
+       "h": "14",
+       "v": 74.0
+      },
+      {
+       "h": "15",
+       "v": 100.0
+      },
+      {
+       "h": "16",
+       "v": 71.9
+      },
+      {
+       "h": "17",
+       "v": 0.0
+      },
+      {
+       "h": "18",
+       "v": 79.9
+      },
+      {
+       "h": "19",
+       "v": 100.0
+      },
+      {
+       "h": "20",
+       "v": 92.6
+      },
+      {
+       "h": "21",
+       "v": 100.0
+      },
+      {
+       "h": "22",
+       "v": 53.5
+      },
+      {
+       "h": "23",
+       "v": 42.2
+      }
+     ],
      "motorParado": {
-      "h": 2.23,
+      "h": 0.58,
+      "pct": 14.1,
       "ops": [
        {
-        "op": "MUDANCA DE AREA",
-        "h": 1.46
-       },
-       {
         "op": "DESOBSTRUCAO BICO ENTUPIDO",
-        "h": 0.37
-       },
-       {
-        "op": "AGITANDO CALDA",
-        "h": 0.15
+        "h": 0.37,
+        "pct": 82.0
        },
        {
         "op": "SEM APONTAMENTO",
-        "h": 0.11
+        "h": 0.11,
+        "pct": 100.0
+       },
+       {
+        "op": "REFEIÇÃO",
+        "h": 0.06,
+        "pct": 3.0
        }
       ]
      },
@@ -680,8 +753,8 @@
        ]
       }
      ],
-     "analise": "Aplicou por 3,8 h. A principal perda foi a mudança de área, com 1,5 h parado e motor ligado.",
-     "acao": "Desligar o motor nas esperas durante a mudança de área."
+     "analise": "Aplicou por 3,8 h. A principal perda foi a mudança de área, com 2,3 h.",
+     "acao": "Planejar a sequência das áreas para reduzir os remanejamentos."
     },
     {
      "eq": "10157",
@@ -748,24 +821,95 @@
        "h": 0.6
       }
      ],
+     "efHora": [
+      {
+       "h": "08",
+       "v": 34.6
+      },
+      {
+       "h": "09",
+       "v": 20.9
+      },
+      {
+       "h": "10",
+       "v": 100.0
+      },
+      {
+       "h": "11",
+       "v": 29.4
+      },
+      {
+       "h": "12",
+       "v": 56.8
+      },
+      {
+       "h": "13",
+       "v": 80.7
+      },
+      {
+       "h": "14",
+       "v": 0.0
+      },
+      {
+       "h": "15",
+       "v": 13.4
+      },
+      {
+       "h": "16",
+       "v": 0.0
+      },
+      {
+       "h": "17",
+       "v": 0.0
+      },
+      {
+       "h": "18",
+       "v": 49.1
+      },
+      {
+       "h": "19",
+       "v": 100.0
+      },
+      {
+       "h": "20",
+       "v": 2.7
+      },
+      {
+       "h": "21",
+       "v": 85.7
+      },
+      {
+       "h": "22",
+       "v": 100.0
+      },
+      {
+       "h": "23",
+       "v": 100.0
+      }
+     ],
      "motorParado": {
-      "h": 1.08,
+      "h": 0.52,
+      "pct": 6.7,
       "ops": [
        {
-        "op": "MUDANCA DE AREA",
-        "h": 0.39
-       },
-       {
         "op": "REALIZANDO CHECK LIST",
-        "h": 0.19
-       },
-       {
-        "op": "REGULAGEM IMPLEMENTO",
-        "h": 0.17
+        "h": 0.19,
+        "pct": 52.1
        },
        {
         "op": "CALIBRANDO BOMBA DE PULVERIZACAO",
-        "h": 0.16
+        "h": 0.16,
+        "pct": 100.0
+       },
+       {
+        "op": "AGUARDANDO INSUMOS",
+        "h": 0.09,
+        "pct": 3.9
+       },
+       {
+        "op": "REFEIÇÃO",
+        "h": 0.08,
+        "pct": 3.8
        }
       ]
      },
@@ -1123,16 +1267,57 @@
        "h": 0.4
       }
      ],
+     "efHora": [
+      {
+       "h": "08",
+       "v": 6.2
+      },
+      {
+       "h": "09",
+       "v": 0.0
+      },
+      {
+       "h": "10",
+       "v": 6.9
+      },
+      {
+       "h": "11",
+       "v": 5.5
+      },
+      {
+       "h": "12",
+       "v": 0.0
+      },
+      {
+       "h": "13",
+       "v": 0.0
+      },
+      {
+       "h": "14",
+       "v": 3.3
+      },
+      {
+       "h": "15",
+       "v": 5.5
+      },
+      {
+       "h": "16",
+       "v": 54.5
+      }
+     ],
      "motorParado": {
       "h": 1.03,
+      "pct": 13.7,
       "ops": [
        {
         "op": "DESOBSTRUCAO BICO ENTUPIDO",
-        "h": 0.7
+        "h": 0.7,
+        "pct": 30.7
        },
        {
         "op": "AGUARDANDO INSUMOS",
-        "h": 0.28
+        "h": 0.28,
+        "pct": 6.1
        }
       ]
      },
@@ -1280,7 +1465,8 @@
     },
     "efOp": 43.2,
     "efMotor": 77.9,
-    "motorParado": 7.9
+    "motorParado": 3.2,
+    "motorParadoPct": 13.8
    },
    "grupos": [
     {
@@ -1387,28 +1573,34 @@
    ],
    "motorParado": [
     {
-     "op": "AGITANDO CALDA",
-     "h": 4.63
-    },
-    {
      "op": "PREPARO DE CALDA",
-     "h": 1.29
+     "h": 1.29,
+     "pct": 50.8
     },
     {
      "op": "AGUARDANDO PULVERIZADOR",
-     "h": 0.58
+     "h": 0.58,
+     "pct": 8.0
     },
     {
      "op": "LAVANDO EQUIPAMENTO EM CAMPO",
-     "h": 0.54
+     "h": 0.54,
+     "pct": 42.4
     },
     {
      "op": "AGUARDANDO INSUMOS",
-     "h": 0.25
+     "h": 0.25,
+     "pct": 3.5
     },
     {
      "op": "SEM APONTAMENTO",
-     "h": 0.17
+     "h": 0.17,
+     "pct": 100.0
+    },
+    {
+     "op": "ABASTECIMENTO DE AGUA",
+     "h": 0.15,
+     "pct": 21.0
     }
    ],
    "efHora": [
@@ -1538,24 +1730,99 @@
        "h": 0.4
       }
      ],
+     "efHora": [
+      {
+       "h": "07",
+       "v": 39.4
+      },
+      {
+       "h": "08",
+       "v": 84.4
+      },
+      {
+       "h": "09",
+       "v": 100.0
+      },
+      {
+       "h": "10",
+       "v": 100.0
+      },
+      {
+       "h": "11",
+       "v": 100.0
+      },
+      {
+       "h": "12",
+       "v": 28.8
+      },
+      {
+       "h": "13",
+       "v": 0.0
+      },
+      {
+       "h": "14",
+       "v": 0.1
+      },
+      {
+       "h": "15",
+       "v": 31.1
+      },
+      {
+       "h": "16",
+       "v": 73.2
+      },
+      {
+       "h": "17",
+       "v": 52.9
+      },
+      {
+       "h": "18",
+       "v": 100.0
+      },
+      {
+       "h": "19",
+       "v": 31.3
+      },
+      {
+       "h": "20",
+       "v": 2.7
+      },
+      {
+       "h": "21",
+       "v": 91.3
+      },
+      {
+       "h": "22",
+       "v": 37.4
+      },
+      {
+       "h": "23",
+       "v": 88.0
+      }
+     ],
      "motorParado": {
-      "h": 3.65,
+      "h": 1.21,
+      "pct": 17.4,
       "ops": [
        {
-        "op": "AGITANDO CALDA",
-        "h": 2.44
-       },
-       {
         "op": "PREPARO DE CALDA",
-        "h": 0.68
+        "h": 0.68,
+        "pct": 83.0
        },
        {
         "op": "AGUARDANDO PULVERIZADOR",
-        "h": 0.23
+        "h": 0.23,
+        "pct": 15.2
        },
        {
         "op": "ABASTECIMENTO DE AGUA",
-        "h": 0.12
+        "h": 0.12,
+        "pct": 24.4
+       },
+       {
+        "op": "REALIZANDO CHECK LIST",
+        "h": 0.07,
+        "pct": 43.4
        }
       ]
      },
@@ -1846,7 +2113,7 @@
        ]
       }
      ],
-     "analise": "Agitou calda por 4,3 h, sendo 2,4 h parado com motor ligado. A velocidade de 72 km/h em deslocamento indica possível falha de GPS.",
+     "analise": "Agitou calda por 4,3 h. A velocidade de 72 km/h em deslocamento indica possível falha de GPS.",
      "acao": "Verificar o GPS e reduzir o tempo de calda pronta em espera."
     },
     {
@@ -1914,24 +2181,94 @@
        "h": 0.1
       }
      ],
+     "efHora": [
+      {
+       "h": "07",
+       "v": 76.6
+      },
+      {
+       "h": "08",
+       "v": 57.9
+      },
+      {
+       "h": "09",
+       "v": 69.4
+      },
+      {
+       "h": "10",
+       "v": 17.1
+      },
+      {
+       "h": "11",
+       "v": 33.8
+      },
+      {
+       "h": "12",
+       "v": 0.0
+      },
+      {
+       "h": "13",
+       "v": 39.9
+      },
+      {
+       "h": "14",
+       "v": 100.0
+      },
+      {
+       "h": "15",
+       "v": 4.6
+      },
+      {
+       "h": "16",
+       "v": 17.6
+      },
+      {
+       "h": "17",
+       "v": 100.0
+      },
+      {
+       "h": "18",
+       "v": 19.0
+      },
+      {
+       "h": "19",
+       "v": 23.0
+      },
+      {
+       "h": "20",
+       "v": 31.8
+      },
+      {
+       "h": "21",
+       "v": 58.9
+      },
+      {
+       "h": "22",
+       "v": 89.8
+      },
+      {
+       "h": "23",
+       "v": 26.9
+      }
+     ],
      "motorParado": {
-      "h": 3.17,
+      "h": 1.19,
+      "pct": 13.0,
       "ops": [
        {
-        "op": "AGITANDO CALDA",
-        "h": 1.98
-       },
-       {
         "op": "PREPARO DE CALDA",
-        "h": 0.61
+        "h": 0.61,
+        "pct": 35.4
        },
        {
         "op": "AGUARDANDO PULVERIZADOR",
-        "h": 0.36
+        "h": 0.36,
+        "pct": 6.2
        },
        {
         "op": "SEM APONTAMENTO",
-        "h": 0.1
+        "h": 0.1,
+        "pct": 100.0
        }
       ]
      },
@@ -2280,24 +2617,66 @@
        "h": 0.2
       }
      ],
+     "efHora": [
+      {
+       "h": "07",
+       "v": 70.2
+      },
+      {
+       "h": "08",
+       "v": 61.2
+      },
+      {
+       "h": "09",
+       "v": 60.1
+      },
+      {
+       "h": "10",
+       "v": 0.0
+      },
+      {
+       "h": "11",
+       "v": 0.0
+      },
+      {
+       "h": "12",
+       "v": 0.0
+      },
+      {
+       "h": "13",
+       "v": 0.0
+      },
+      {
+       "h": "14",
+       "v": 0.6
+      },
+      {
+       "h": "15",
+       "v": 0.0
+      },
+      {
+       "h": "16",
+       "v": 5.3
+      }
+     ],
      "motorParado": {
-      "h": 1.04,
+      "h": 0.83,
+      "pct": 11.5,
       "ops": [
        {
         "op": "LAVANDO EQUIPAMENTO EM CAMPO",
-        "h": 0.54
-       },
-       {
-        "op": "AGITANDO CALDA",
-        "h": 0.21
+        "h": 0.54,
+        "pct": 42.4
        },
        {
         "op": "AGUARDANDO INSUMOS",
-        "h": 0.18
+        "h": 0.18,
+        "pct": 3.3
        },
        {
         "op": "SEM APONTAMENTO",
-        "h": 0.07
+        "h": 0.07,
+        "pct": 100.0
        }
       ]
      },
@@ -2475,7 +2854,8 @@
     },
     "efOp": 73.9,
     "efMotor": 91.5,
-    "motorParado": 2.7
+    "motorParado": 2.4,
+    "motorParadoPct": 11.9
    },
    "grupos": [
     {
@@ -2573,27 +2953,33 @@
    "motorParado": [
     {
      "op": "SEM APONTAMENTO",
-     "h": 1.06
+     "h": 1.06,
+     "pct": 45.0
     },
     {
      "op": "ABASTECIMENTO COMBUSTIVEL",
-     "h": 0.43
-    },
-    {
-     "op": "REGULAGEM IMPLEMENTO",
-     "h": 0.32
+     "h": 0.43,
+     "pct": 37.4
     },
     {
      "op": "AGUARDANDO ORDENS",
-     "h": 0.25
+     "h": 0.25,
+     "pct": 23.5
     },
     {
      "op": "AGUARD. MECANICO",
-     "h": 0.2
+     "h": 0.2,
+     "pct": 2.3
     },
     {
      "op": "BANHEIRO QTO",
-     "h": 0.13
+     "h": 0.13,
+     "pct": 13.0
+    },
+    {
+     "op": "REALIZANDO CHECK LIST",
+     "h": 0.08,
+     "pct": 83.3
     }
    ],
    "efHora": [
@@ -2729,12 +3115,84 @@
        "h": 9.5
       }
      ],
+     "efHora": [
+      {
+       "h": "07",
+       "v": 100.0
+      },
+      {
+       "h": "08",
+       "v": 100.0
+      },
+      {
+       "h": "09",
+       "v": null
+      },
+      {
+       "h": "10",
+       "v": 100.0
+      },
+      {
+       "h": "11",
+       "v": 100.0
+      },
+      {
+       "h": "12",
+       "v": 100.0
+      },
+      {
+       "h": "13",
+       "v": 98.8
+      },
+      {
+       "h": "14",
+       "v": 100.0
+      },
+      {
+       "h": "15",
+       "v": 100.0
+      },
+      {
+       "h": "16",
+       "v": 100.0
+      },
+      {
+       "h": "17",
+       "v": 100.0
+      },
+      {
+       "h": "18",
+       "v": 54.3
+      },
+      {
+       "h": "19",
+       "v": 59.4
+      },
+      {
+       "h": "20",
+       "v": 100.0
+      },
+      {
+       "h": "21",
+       "v": 100.0
+      },
+      {
+       "h": "22",
+       "v": 100.0
+      },
+      {
+       "h": "23",
+       "v": 100.0
+      }
+     ],
      "motorParado": {
       "h": 0.1,
+      "pct": 2.2,
       "ops": [
        {
         "op": "AGUARD. MECANICO",
-        "h": 0.07
+        "h": 0.07,
+        "pct": 2.0
        }
       ]
      },
@@ -3043,24 +3501,99 @@
        "h": 2.6
       }
      ],
+     "efHora": [
+      {
+       "h": "07",
+       "v": 100.0
+      },
+      {
+       "h": "08",
+       "v": 57.4
+      },
+      {
+       "h": "09",
+       "v": 81.5
+      },
+      {
+       "h": "10",
+       "v": 49.6
+      },
+      {
+       "h": "11",
+       "v": 95.3
+      },
+      {
+       "h": "12",
+       "v": 78.6
+      },
+      {
+       "h": "13",
+       "v": 64.3
+      },
+      {
+       "h": "14",
+       "v": null
+      },
+      {
+       "h": "15",
+       "v": null
+      },
+      {
+       "h": "16",
+       "v": null
+      },
+      {
+       "h": "17",
+       "v": null
+      },
+      {
+       "h": "18",
+       "v": null
+      },
+      {
+       "h": "19",
+       "v": 100.0
+      },
+      {
+       "h": "20",
+       "v": 56.0
+      },
+      {
+       "h": "21",
+       "v": 82.9
+      },
+      {
+       "h": "22",
+       "v": 37.8
+      },
+      {
+       "h": "23",
+       "v": 34.6
+      }
+     ],
      "motorParado": {
       "h": 0.84,
+      "pct": 8.7,
       "ops": [
        {
         "op": "SEM APONTAMENTO",
-        "h": 0.31
+        "h": 0.31,
+        "pct": 19.4
        },
        {
         "op": "AGUARDANDO ORDENS",
-        "h": 0.25
+        "h": 0.25,
+        "pct": 23.5
        },
        {
         "op": "AGUARD. MECANICO",
-        "h": 0.13
+        "h": 0.13,
+        "pct": 2.5
        },
        {
         "op": "BANHEIRO QTO",
-        "h": 0.11
+        "h": 0.11,
+        "pct": 13.6
        }
       ]
      },
@@ -3374,24 +3907,99 @@
        "h": 1.1
       }
      ],
+     "efHora": [
+      {
+       "h": "07",
+       "v": 100.0
+      },
+      {
+       "h": "08",
+       "v": 29.8
+      },
+      {
+       "h": "09",
+       "v": 67.1
+      },
+      {
+       "h": "10",
+       "v": 83.0
+      },
+      {
+       "h": "11",
+       "v": 1.4
+      },
+      {
+       "h": "12",
+       "v": 24.6
+      },
+      {
+       "h": "13",
+       "v": 99.4
+      },
+      {
+       "h": "14",
+       "v": 49.1
+      },
+      {
+       "h": "15",
+       "v": 78.6
+      },
+      {
+       "h": "16",
+       "v": 81.6
+      },
+      {
+       "h": "17",
+       "v": 69.1
+      },
+      {
+       "h": "18",
+       "v": 100.0
+      },
+      {
+       "h": "19",
+       "v": 86.4
+      },
+      {
+       "h": "20",
+       "v": 4.9
+      },
+      {
+       "h": "21",
+       "v": 67.8
+      },
+      {
+       "h": "22",
+       "v": 96.8
+      },
+      {
+       "h": "23",
+       "v": 67.8
+      }
+     ],
      "motorParado": {
-      "h": 1.78,
+      "h": 1.45,
+      "pct": 24.6,
       "ops": [
        {
         "op": "SEM APONTAMENTO",
-        "h": 0.74
+        "h": 0.74,
+        "pct": 100.0
        },
        {
         "op": "ABASTECIMENTO COMBUSTIVEL",
-        "h": 0.42
-       },
-       {
-        "op": "REGULAGEM IMPLEMENTO",
-        "h": 0.32
+        "h": 0.42,
+        "pct": 38.9
        },
        {
         "op": "REALIZANDO CHECK LIST",
-        "h": 0.08
+        "h": 0.08,
+        "pct": 83.3
+       },
+       {
+        "op": "REFEIÇÃO",
+        "h": 0.07,
+        "pct": 3.3
        }
       ]
      },
@@ -3759,7 +4367,8 @@
     },
     "efOp": 66.4,
     "efMotor": 94.8,
-    "motorParado": 4.4
+    "motorParado": 1.3,
+    "motorParadoPct": 7.1
    },
    "grupos": [
     {
@@ -3861,24 +4470,24 @@
    ],
    "motorParado": [
     {
-     "op": "REGULAGEM IMPLEMENTO",
-     "h": 3.12
-    },
-    {
      "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
-     "h": 0.63
+     "h": 0.63,
+     "pct": 4.9
     },
     {
      "op": "MANUTENÇÃO CORRETIVA",
-     "h": 0.43
+     "h": 0.43,
+     "pct": 43.7
     },
     {
      "op": "SEM APONTAMENTO",
-     "h": 0.14
+     "h": 0.14,
+     "pct": 95.5
     },
     {
      "op": "ABASTECIMENTO COMBUSTIVEL",
-     "h": 0.06
+     "h": 0.06,
+     "pct": 9.3
     }
    ],
    "efHora": [
@@ -4008,20 +4617,89 @@
        "h": 0.6
       }
      ],
+     "efHora": [
+      {
+       "h": "07",
+       "v": 100.0
+      },
+      {
+       "h": "08",
+       "v": 100.0
+      },
+      {
+       "h": "09",
+       "v": 99.3
+      },
+      {
+       "h": "10",
+       "v": 100.0
+      },
+      {
+       "h": "11",
+       "v": 100.0
+      },
+      {
+       "h": "12",
+       "v": 75.7
+      },
+      {
+       "h": "13",
+       "v": 73.1
+      },
+      {
+       "h": "14",
+       "v": 100.0
+      },
+      {
+       "h": "15",
+       "v": 97.8
+      },
+      {
+       "h": "16",
+       "v": 97.9
+      },
+      {
+       "h": "17",
+       "v": 100.0
+      },
+      {
+       "h": "18",
+       "v": 99.3
+      },
+      {
+       "h": "19",
+       "v": 100.0
+      },
+      {
+       "h": "20",
+       "v": 99.6
+      },
+      {
+       "h": "21",
+       "v": 100.0
+      },
+      {
+       "h": "22",
+       "v": 3.3
+      },
+      {
+       "h": "23",
+       "v": 98.5
+      }
+     ],
      "motorParado": {
-      "h": 2.19,
+      "h": 0.3,
+      "pct": 14.0,
       "ops": [
        {
-        "op": "REGULAGEM IMPLEMENTO",
-        "h": 1.9
-       },
-       {
         "op": "MANUTENÇÃO CORRETIVA",
-        "h": 0.19
+        "h": 0.19,
+        "pct": 33.8
        },
        {
         "op": "SEM APONTAMENTO",
-        "h": 0.07
+        "h": 0.07,
+        "pct": 100.0
        }
       ]
      },
@@ -4292,7 +4970,7 @@
        ]
       }
      ],
-     "analise": "Aplicou por 11,4 h, quase o dobro do 30079. A regulagem do implemento somou 2,3 h, sendo 1,9 h com motor ligado.",
+     "analise": "Aplicou por 11,4 h, quase o dobro do 30079. A regulagem do implemento somou 2,3 h.",
      "acao": "Verificar a causa das regulagens repetidas ao longo do dia."
     },
     {
@@ -4355,24 +5033,94 @@
        "h": 1.3
       }
      ],
+     "efHora": [
+      {
+       "h": "07",
+       "v": 100.0
+      },
+      {
+       "h": "08",
+       "v": 100.0
+      },
+      {
+       "h": "09",
+       "v": 78.5
+      },
+      {
+       "h": "10",
+       "v": 64.8
+      },
+      {
+       "h": "11",
+       "v": 100.0
+      },
+      {
+       "h": "12",
+       "v": 8.3
+      },
+      {
+       "h": "13",
+       "v": 91.3
+      },
+      {
+       "h": "14",
+       "v": 100.0
+      },
+      {
+       "h": "15",
+       "v": 100.0
+      },
+      {
+       "h": "16",
+       "v": 82.9
+      },
+      {
+       "h": "17",
+       "v": 93.8
+      },
+      {
+       "h": "18",
+       "v": 100.0
+      },
+      {
+       "h": "19",
+       "v": 100.0
+      },
+      {
+       "h": "20",
+       "v": 92.0
+      },
+      {
+       "h": "21",
+       "v": 92.4
+      },
+      {
+       "h": "22",
+       "v": 7.2
+      },
+      {
+       "h": "23",
+       "v": 100.0
+      }
+     ],
      "motorParado": {
-      "h": 1.61,
+      "h": 0.39,
+      "pct": 11.7,
       "ops": [
        {
-        "op": "REGULAGEM IMPLEMENTO",
-        "h": 1.23
-       },
-       {
         "op": "MANUTENÇÃO CORRETIVA",
-        "h": 0.24
+        "h": 0.24,
+        "pct": 57.0
        },
        {
         "op": "SEM APONTAMENTO",
-        "h": 0.07
+        "h": 0.07,
+        "pct": 96.8
        },
        {
         "op": "ABASTECIMENTO COMBUSTIVEL",
-        "h": 0.05
+        "h": 0.05,
+        "pct": 12.8
        }
       ]
      },
@@ -4814,12 +5562,84 @@
        "h": 0.4
       }
      ],
+     "efHora": [
+      {
+       "h": "07",
+       "v": 60.7
+      },
+      {
+       "h": "08",
+       "v": 32.7
+      },
+      {
+       "h": "09",
+       "v": 79.0
+      },
+      {
+       "h": "10",
+       "v": 23.8
+      },
+      {
+       "h": "11",
+       "v": 23.8
+      },
+      {
+       "h": "12",
+       "v": 25.9
+      },
+      {
+       "h": "13",
+       "v": 69.2
+      },
+      {
+       "h": "14",
+       "v": 65.8
+      },
+      {
+       "h": "15",
+       "v": 58.5
+      },
+      {
+       "h": "16",
+       "v": 14.2
+      },
+      {
+       "h": "17",
+       "v": 13.2
+      },
+      {
+       "h": "18",
+       "v": 19.0
+      },
+      {
+       "h": "19",
+       "v": 36.5
+      },
+      {
+       "h": "20",
+       "v": 8.6
+      },
+      {
+       "h": "21",
+       "v": 14.6
+      },
+      {
+       "h": "22",
+       "v": 1.0
+      },
+      {
+       "h": "23",
+       "v": 6.2
+      }
+     ],
      "motorParado": {
       "h": 0.52,
+      "pct": 4.6,
       "ops": [
        {
         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
-        "h": 0.51
+        "h": 0.51,
+        "pct": 4.6
        }
       ]
      },
@@ -5159,12 +5979,28 @@
        "h": 0.6
       }
      ],
+     "efHora": [
+      {
+       "h": "08",
+       "v": 18.4
+      },
+      {
+       "h": "09",
+       "v": 16.7
+      },
+      {
+       "h": "10",
+       "v": 58.1
+      }
+     ],
      "motorParado": {
       "h": 0.11,
+      "pct": 6.5,
       "ops": [
        {
         "op": "AGUARDANDO CARREGAMENTO DE INSUMOS",
-        "h": 0.11
+        "h": 0.11,
+        "pct": 6.5
        }
       ]
      },
