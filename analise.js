@@ -99,9 +99,11 @@ window.Analise = (function () {
   };
   const eixo = horas => `<div class="an-eixo">${horas.map((h, i) => `<span>${i % 2 === 0 || horas.length < 12 ? h + 'h' : ''}</span>`).join('')}</div>`;
   const legenda = () => `<div class="an-leg">${EST.map(([k, t]) => `<span><i class="an-bl ${k}"></i>${t}</span>`).join('')}</div>`;
-  /* motor ocioso em horas ou em % do tempo parado (botão no cartão; vale para a página toda) */
-  const mo = x => S.mo === 'pct' ? p1(x.pct) : h1(x.h);
-  const kpiMotor = k => U.kpi({ t: 'Motor ocioso', ic: 'fa-temperature-half', v: S.mo === 'pct' ? k.motorParadoPct : k.motorParado, dec: 1, un: S.mo === 'pct' ? '%' : 'h', sub: S.mo === 'pct' ? 'do tempo parado' : 'parado com motor ligado' });
+  /* motor ocioso em horas ou em % de TODAS as horas apontadas no dia, produtivas + improdutivas (vale para a página toda).
+     Calculado aqui, a partir das horas, para valer também nos dias já publicados. */
+  const pcDia = (h, tot) => h != null && tot ? 100 * h / tot : null;
+  const mo = (x, tot) => S.mo === 'pct' ? p1(pcDia(x.h, tot)) : h1(x.h);
+  const kpiMotor = k => U.kpi({ t: 'Motor ocioso', ic: 'fa-temperature-half', v: S.mo === 'pct' ? pcDia(k.motorParado, k.horas) : k.motorParado, dec: 1, un: S.mo === 'pct' ? '%' : 'h', sub: S.mo === 'pct' ? 'das horas do dia' : 'parado com motor ligado' });
 
   /* ---------- visão por grupo ---------- */
   function pGrupo(g) {
@@ -120,9 +122,9 @@ window.Analise = (function () {
     const maxOf = Math.max(1, ...(g.ofensores || []).map(o => o.h));
     const bar = (lbl, v, max, cor, dir) => `<div class="an-br"><span title="${U.esc(lbl)}">${U.esc(lbl)}</span><div><i style="width:${Math.min(100, v / max * 100)}%;background:${cor}"></i></div><b>${dir}</b></div>`;
     const frota = `<div class="an-fr">
-      <article class="card card--flat"><header class="card__head"><div><h3>Ofensores da frota</h3><p>fora do grupo Produtiva · horas e % do tempo</p></div></header>
+      <article class="card card--flat"><header class="card__head"><div><h3>Ofensores da frota</h3></div></header>
         ${(g.ofensores || []).map(o => bar(opNome(o.op), o.h, maxOf, '#C0453B', `${U.nf(o.h, 1)} h · ${U.nf(o.pct, 1)}%`)).join('') || '<div class="ft-vazio">Sem ofensores.</div>'}</article>
-      <article class="card card--flat"><header class="card__head"><div><h3>Velocidade média por operação</h3><p>km/h, ponderada pelas horas</p></div></header>
+      <article class="card card--flat"><header class="card__head"><div><h3>Velocidade média por operação</h3></div></header>
         ${(g.velocidade || []).map(v => bar(opNome(v.op), v.vel, Math.max(30, ...(g.velocidade || []).map(x => x.vel)), '#3D7A3A', `${U.nf(v.vel, 1)} km/h · ${U.nf(v.h, 1)} h`)).join('') || '<div class="ft-vazio">Sem velocidade.</div>'}</article>
       <article class="card card--flat" id="anMotor"></article>
     </div>`;
@@ -138,14 +140,14 @@ window.Analise = (function () {
           <span>Eficiência do Motor</span><b class="an-d ${st(e.efMotor)}">${p1(e.efMotor)}</b>
           <span>Disponibilidade Manutenção</span><b class="an-d ${st(e.disp)}">${p1(e.disp)}</b>
           <span>% Produtiva</span><b>${p1(e.produtiva)}</b>
-          <span>Motor ocioso</span><b>${mo(mp)}</b>
+          <span>Motor ocioso</span><b>${mo(mp, e.horas)}</b>
         </div>
         <div class="an-sub"><i class="fa-regular fa-clock"></i>Timeline do dia</div>
         ${faixa(e, horas, true)}${eixo(horas)}
         <div class="an-sub"><i class="fa-solid fa-triangle-exclamation"></i>Ofensores</div>
         <ul class="an-of">${of.slice(0, 4).map(o => `<li><span title="${U.esc(opNome(o.op))}">${U.esc(opNome(o.op))}<em>${quando(e, o.op)}</em></span><b>${U.nf(o.h, 1)} h</b><small>${U.nf(o.pct, 1)}%</small></li>`).join('')}</ul>
         ${(e.vel || []).length ? `<div class="an-sub"><i class="fa-solid fa-gauge"></i>Velocidade média</div><div class="an-vel">${e.vel.map(v => `<span>${U.esc(opNome(v.op))} <b>${U.nf(v.vel, 1)} km/h</b></span>`).join('')}</div>` : ''}
-        ${(mp.ops || []).length ? `<div class="an-sub"><i class="fa-solid fa-temperature-half"></i>Motor ocioso por operação</div><div class="an-vel">${mp.ops.map(o => `<span>${U.esc(opNome(o.op))} <b>${mo(o)}</b></span>`).join('')}</div>` : ''}
+        ${(mp.ops || []).length ? `<div class="an-sub"><i class="fa-solid fa-temperature-half"></i>Motor ocioso por operação</div><div class="an-vel">${mp.ops.map(o => `<span>${U.esc(opNome(o.op))} <b>${mo(o, e.horas)}</b></span>`).join('')}</div>` : ''}
       </article>`;
     }).join('') + (g.offline || []).map(o => `<article class="an-eq an-eq--off"><header><div><b>${U.esc(o.nome || ROT[g.tipo] || '')} ${U.esc(o.eq)}</b><span class="ft-tag">Possivelmente offline</span></div></header><p class="an-txt">Fora da análise: ${U.esc(o.motivo)}. Verificar a conexão, caso tenha operado.</p></article>`).join('');
     el.innerHTML = `${resumoCard(g.resumo, g.titulo, g.acao)}
@@ -161,11 +163,9 @@ window.Analise = (function () {
 
   /* ---------- motor ocioso: horas ⇄ % ---------- */
   function pMotor(g, bar, mudou) {
-    const el = $('#anMotor'), L = (g.motorParado || []).slice(), pc = S.mo === 'pct', val = m => (pc ? m.pct : m.h) || 0;
-    if (pc) L.sort((a, b) => val(b) - val(a));
-    const max = pc ? 100 : Math.max(.1, ...L.map(val));
-    el.innerHTML = `<header class="card__head"><div><h3>Motor ocioso</h3><p>${pc ? '% do tempo parado com motor ligado, em cada operação' : 'horas parado com motor ligado, por operação'}</p></div><div class="pv-seg an-mini" role="group" aria-label="Unidade do motor ocioso"><span class="ind"></span><button type="button" data-mo="h">Horas</button><button type="button" data-mo="pct">%</button></div></header>
-      ${L.map(m => bar(opNome(m.op), val(m), max, '#C98F00', mo(m))).join('') || '<div class="ft-vazio">Sem motor ocioso.</div>'}`;
+    const el = $('#anMotor'), L = g.motorParado || [], pc = S.mo === 'pct', tot = (g.kpis || {}).horas, max = Math.max(.1, ...L.map(m => m.h || 0));
+    el.innerHTML = `<header class="card__head"><div><h3>Motor ocioso</h3></div><div class="pv-seg an-mini" role="group" aria-label="Unidade do motor ocioso"><span class="ind"></span><button type="button" data-mo="h">Horas</button><button type="button" data-mo="pct" title="Motor ocioso ÷ todas as horas do dia (produtivas + improdutivas)">%</button></div></header>
+      ${L.map(m => bar(opNome(m.op), m.h || 0, max, '#C98F00', mo(m, tot))).join('') || '<div class="ft-vazio">Sem motor ocioso.</div>'}`;
     const sg = $('.an-mini', el); requestAnimationFrame(() => U.mover(sg, $(`[data-mo="${S.mo}"]`, sg), true));
     sg.onclick = e => { const b = e.target.closest('[data-mo]'); if (b && b.dataset.mo !== S.mo) { S.mo = b.dataset.mo; pMotor(g, bar, mudou); mudou(); } };
   }
@@ -175,8 +175,7 @@ window.Analise = (function () {
     const el = $('#anEfh'), eqs = g.equipamentos || [], q = eqs.find(e => e.eq === S.eqh); if (!q) S.eqh = '';
     const por = {}; ((q || g).efHora || []).forEach(x => { por[x.h] = x.v; });
     const horas = (g.efHora || []).map(x => x.h), ops = {}; if (q) (q.horas24 || []).forEach(x => { ops[x.h] = x.ops; });
-    const med = q ? q.efOp : (g.kpis || {}).efOp;
-    el.innerHTML = `<header class="card__head"><div><h3>Eficiência Operacional por hora</h3><p>${q ? U.esc(`${q.nome || ROT[q.tipo] || ''} ${q.eq}`) : 'Todos os equipamentos'} · média do dia ${p1(med)} · vermelho abaixo de 40%</p></div></header>
+    el.innerHTML = `<header class="card__head"><div><h3>Eficiência Operacional por hora</h3></div></header>
       <div class="an-chips" role="group" aria-label="Escolher a frota">${[['', 'Todos']].concat(eqs.map(e => [e.eq, e.eq])).map(([k, t]) => `<button type="button" data-eq="${k}" aria-pressed="${S.eqh === k}">${t}</button>`).join('')}</div>
       ${q && !(q.efHora || []).length ? '<div class="ft-vazio">Este dia foi gerado sem a eficiência por hora de cada equipamento.</div>' : `<div class="an-efh__b">${horas.map(h => { const v = por[h] == null ? null : por[h];
         const tip = `<b>${h}h · ${v == null ? 'sem eficiência apurada' : p1(v)}</b>${(ops[h] || []).slice().sort((a, b) => b.h - a.h).slice(0, 4).map(o => `<br>${U.esc(opNome(o.op))}: ${U.nf(o.h, 1)} h`).join('')}`;
@@ -197,7 +196,7 @@ window.Analise = (function () {
     const NIV = { bad: ['bad', 'fa-circle-exclamation'], warn: ['warn', 'fa-triangle-exclamation'], info: ['', 'fa-circle-info'] };
     el.innerHTML = `${resumoCard(cz.resumo || a.resumo, 'O que um fazia enquanto o outro esperava')}
       <article class="card card--flat an-gantt">
-        <header class="card__head"><div><h3>Timeline pulverizador × Calda Pronta</h3><p>cada hora mostra a situação que ocupou mais tempo · passe o mouse para ver as operações · clique num achado para marcar os horários</p></div></header>
+        <header class="card__head"><div><h3>Timeline pulverizador × Calda Pronta</h3></div></header>
         ${legenda()}
         <div class="an-gx">
           <div class="an-gg"><div class="an-gg__t">Pulverizadores</div>${ep.map(linha).join('')}</div>
