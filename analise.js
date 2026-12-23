@@ -9,7 +9,8 @@
    ========================================================================= */
 window.Analise = (function () {
   'use strict';
-  const VERSAO = 5, MAX_DIAS = 400, ARQ = 'analise.json';
+  const VERSAO = 6, MAX_DIAS = 400, ARQ = 'analise.json';
+  const FORA = new Set(['10059']); // vendidos: podem vir do SGPA, mas não aparecem no painel
   let U, D = null, S = { dia: null, ver: null, eqh: '', mo: 'h' }, montado = false;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -19,7 +20,7 @@ window.Analise = (function () {
   const EST = [['on', 'Operando'], ['ag', 'Aguardando'], ['ps', 'Outras paradas'], ['nd', 'Sem dados']];
   const estado = o => { const t = semAc(o.op); return o.g === 'PRODUTIVA' || /^(DESLOCAMENTO|MUDANCA DE AREA|AGITANDO CALDA|REGULAGEM IMPLEMENTO)/.test(t) ? 'on' : /^(AGUARD|FALTA)/.test(t) ? 'ag' : 'ps'; };
   // o SGPA manda as operações em maiúsculas e sem acento: devolve o nome como se escreve
-  const ACENTO = { aplicacao: 'aplicação', mudanca: 'mudança', area: 'área', desobstrucao: 'desobstrução', catacao: 'catação', quimica: 'química', pulverizacao: 'pulverização', agua: 'água', manutencao: 'manutenção', operacao: 'operação', calibracao: 'calibração', regulagem: 'regulagem', tpl: 'TPL', umido: 'úmido', climaticos: 'climáticos', mecanica: 'mecânica', insumos: 'insumos', inseticida: 'inseticida', refeicao: 'refeição', adubacao: 'adubação', media: 'média', calcario: 'calcário', patio: 'pátio', combustivel: 'combustível', mecanico: 'mecânico', aguard: 'aguardando', lubrif: 'lubrificante', carreg: 'carregamento de', manut: 'manutenção', comput: 'computador', bordo: 'de bordo', qto: '' };
+  const ACENTO = { aplicacao: 'aplicação', mudanca: 'mudança', area: 'área', desobstrucao: 'desobstrução', catacao: 'catação', quimica: 'química', pulverizacao: 'pulverização', agua: 'água', manutencao: 'manutenção', operacao: 'operação', calibracao: 'calibração', regulagem: 'regulagem', tpl: 'TPL', umido: 'úmido', climaticos: 'climáticos', mecanica: 'mecânica', insumos: 'insumos', inseticida: 'inseticida', inset: 'inseticida', ins: 'inseticida', aplic: 'aplicação', apl: 'aplicação', ping: 'pingente', dessecacao: 'dessecação', refeicao: 'refeição', adubacao: 'adubação', media: 'média', calcario: 'calcário', patio: 'pátio', combustivel: 'combustível', mecanico: 'mecânico', aguard: 'aguardando', lubrif: 'lubrificante', carreg: 'carregamento de', manut: 'manutenção', comput: 'computador', bordo: 'de bordo', qto: '' };
   const opNome = o => { const s = String(o || '').trim(); if (s !== s.toUpperCase()) return s; const t = s.toLowerCase().replace(/([a-zà-ú]+)\.?/g, (m, w) => w in ACENTO ? ACENTO[w] : m).trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
   const h1 = v => v == null ? '—' : U.nf(v, 1) + ' h';
   const p1 = v => v == null ? '—' : U.nf(v, 1) + '%';
@@ -27,9 +28,12 @@ window.Analise = (function () {
   const ROT = { pulverizador: 'Pulverizador', calda: 'Calda Pronta', adubacao: 'Adubação', corretivo: 'Corretivos' };
 
   /* ---------- dados ---------- */
-  const dias = () => Object.keys((D && D.dias) || {}).sort();
+  const diasAna = () => Object.keys((D && D.dias) || {}).sort();
+  const dias = () => [...new Set(diasAna().concat(Object.keys((D && D.areas) || {})))].sort(); // com análise ou só com área trabalhada
+  const area = () => (D && D.areas && D.areas[S.dia]) || null;
   const A = () => (D && D.dias && D.dias[S.dia]) || null;
-  const grupos = () => (A() && A().grupos) || [];
+  const semVendidos = g => { const f = l => (l || []).filter(e => !FORA.has(String(e.eq))); return { ...g, equipamentos: f(g.equipamentos), offline: f(g.offline) }; };
+  const grupos = () => ((A() && A().grupos) || []).map(semVendidos);
   const visoes = () => {
     const g = grupos(), v = g.map(x => [x.id, 'Análise · ' + x.nome]);
     // o comparativo fica logo depois da Calda Pronta
@@ -105,6 +109,18 @@ window.Analise = (function () {
   const mo = (x, tot) => S.mo === 'pct' ? p1(pcDia(x.h, tot)) : h1(x.h);
   const kpiMotor = k => U.kpi({ t: 'Motor ocioso', ic: 'fa-temperature-half', v: S.mo === 'pct' ? pcDia(k.motorParado, k.horas) : k.motorParado, dec: 1, un: S.mo === 'pct' ? '%' : 'h', sub: S.mo === 'pct' ? 'das horas do dia' : 'parado com motor ligado' });
 
+  /* ---------- área trabalhada (SGPA · Mapa Analítico), por pulverizador e operação ---------- */
+  function areaEq(eq) {
+    const L = (area() || {})[eq]; if (!area()) return '';
+    const tit = `<div class="an-sub"><i class="fa-solid fa-draw-polygon"></i>Área trabalhada${(L || []).some(o => o.parcial) ? '<span class="ft-tag warn" title="O SGPA ainda não terminou o cálculo deste dia">parcial</span>' : ''}</div>`;
+    if (!L || !L.length) return tit + '<p class="an-ar0">Sem área calculada no dia.</p>';
+    const s = k => L.reduce((t, o) => t + (o[k] || 0), 0), n2 = v => U.nf(v, 2);
+    const lin = (nome, ha, so, sp, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th scope="row" title="${U.esc(nome)}">${U.esc(nome)}</th><td><b>${n2(ha)}</b></td><td>${n2(so)}</td><td>${n2(sp)}%</td></tr>`;
+    return `${tit}<table class="an-ar"><thead><tr><th>Operação</th><th>Área (ha)</th><th>Sobrep. (ha)</th><th>Sobrep. (%)</th></tr></thead><tbody>${L.slice().sort((a, b) => b.ha - a.ha).map(o => lin(opNome(o.op), o.ha, o.so, o.sp)).join('')}${L.length > 1 ? lin('Total', s('ha'), s('so'), s('to') ? 100 * s('so') / s('to') : 0, 'tot') : ''}</tbody></table>`;
+  }
+  /* dia que só tem a área trabalhada (sem análise da IA) */
+  const pSoArea = () => `<div class="an-eqs an-eqs--ar">${Object.keys(area()).filter(e => !FORA.has(e)).sort().map((e, i) => `<article class="an-eq" style="--i:${i}"><header><div><b>Pulverizador ${U.esc(e)}</b></div></header>${areaEq(e)}</article>`).join('')}</div>`;
+
   /* ---------- visão por grupo ---------- */
   function pGrupo(g) {
     const k = g.kpis || {}, el = $('#anCorpo');
@@ -142,6 +158,7 @@ window.Analise = (function () {
           <span>% Produtiva</span><b>${p1(e.produtiva)}</b>
           <span>Motor ocioso</span><b>${mo(mp, e.horas)}</b>
         </div>
+        ${g.id === 'pulv' ? areaEq(e.eq) : ''}
         <div class="an-sub"><i class="fa-regular fa-clock"></i>Timeline do dia</div>
         ${faixa(e, horas, true)}${eixo(horas)}
         <div class="an-sub"><i class="fa-solid fa-triangle-exclamation"></i>Ofensores</div>
@@ -149,7 +166,7 @@ window.Analise = (function () {
         ${(e.vel || []).length ? `<div class="an-sub"><i class="fa-solid fa-gauge"></i>Velocidade média</div><div class="an-vel">${e.vel.map(v => `<span>${U.esc(opNome(v.op))} <b>${U.nf(v.vel, 1)} km/h</b></span>`).join('')}</div>` : ''}
         ${(mp.ops || []).length ? `<div class="an-sub"><i class="fa-solid fa-temperature-half"></i>Motor ocioso por operação</div><div class="an-vel">${mp.ops.map(o => `<span>${U.esc(opNome(o.op))} <b>${mo(o, e.horas)}</b></span>`).join('')}</div>` : ''}
       </article>`;
-    }).join('') + (g.offline || []).map(o => `<article class="an-eq an-eq--off"><header><div><b>${U.esc(o.nome || ROT[g.tipo] || '')} ${U.esc(o.eq)}</b><span class="ft-tag">Possivelmente offline</span></div></header><p class="an-txt">Fora da análise: ${U.esc(o.motivo)}. Verificar a conexão, caso tenha operado.</p></article>`).join('');
+    }).join('') + (g.offline || []).map(o => `<article class="an-eq an-eq--off"><header><div><b>${U.esc(o.nome || ROT[g.tipo] || '')} ${U.esc(o.eq)}</b><span class="ft-tag">Possivelmente offline</span></div></header><p class="an-txt">Fora da análise: ${U.esc(o.motivo)}. Verificar a conexão, caso tenha operado.</p>${g.id === 'pulv' && (area() || {})[o.eq] ? areaEq(o.eq) : ''}</article>`).join('');
     el.innerHTML = `${resumoCard(g.resumo, g.titulo, g.acao)}
       <div class="ft-k8 an-k" id="anKpis">${kp}</div>
       ${frota}${efHora}
@@ -222,8 +239,8 @@ window.Analise = (function () {
     const el = $('#anCorpo'), a = A();
     $('#anResGeral').innerHTML = '';
     if (!a && dias().length) {
-      const ds = dias(), ant = ds.filter(d => d < S.dia).pop(), prox = ds.find(d => d > S.dia);
-      el.innerHTML = `<div class="ft-vazio">Não há análise publicada em ${U.dBRa(S.dia)}.<div class="an-perto">${[ant, prox].filter(Boolean).map(d => `<button type="button" data-d="${d}">Ver ${U.dBRa(d)}</button>`).join('')}</div></div>`;
+      const ds = diasAna(), ant = ds.filter(d => d < S.dia).pop(), prox = ds.find(d => d > S.dia);
+      el.innerHTML = `${area() ? pSoArea() : ''}<div class="ft-vazio">Não há análise publicada em ${U.dBRa(S.dia)}.<div class="an-perto">${[ant, prox].filter(Boolean).map(d => `<button type="button" data-d="${d}">Ver ${U.dBRa(d)}</button>`).join('')}</div></div>`;
       $('.an-perto', el).onclick = e => { const b = e.target.closest('button[data-d]'); if (b) irDia(b.dataset.d); };
       return;
     }
@@ -239,7 +256,7 @@ window.Analise = (function () {
     if (naPag && D && D.geradoEm) { if (chipAnt == null) chipAnt = c.textContent; c.textContent = 'Atualizado ' + new Date(D.geradoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
     else if (!naPag && chipAnt != null) { c.textContent = chipAnt; chipAnt = null; }
   }
-  function tudo() { if (!D || !U) return; if (!S.dia) S.dia = dias().pop() || null; pTopo(); corpo(); chip(); }
+  function tudo() { if (!D || !U) return; if (!S.dia) S.dia = diasAna().pop() || dias().pop() || null; pTopo(); corpo(); chip(); }
 
   function montar() { U = Fertirrigacao.util; tudo(); montado = true; }
   if (window.Layout) {
@@ -271,7 +288,35 @@ window.Analise = (function () {
     const pos = x => { const i = ORDEM.indexOf(x.id); return i < 0 ? 99 : i; };
     d[novo.data] = { ...(dia || {}), ...novo, geradoEm: dia && ver(dia) > ver(novo) ? dia.geradoEm : novo.geradoEm, grupos: Object.values(G).sort((a, b) => pos(a) - pos(b)), cruzamento: cz };
     const ks = Object.keys(d).sort(); while (ks.length > MAX_DIAS) delete d[ks.shift()];
-    return { versao: VERSAO, geradoEm: new Date().toISOString(), dias: d };
+    return { versao: VERSAO, geradoEm: new Date().toISOString(), dias: d, areas: (anterior && anterior.areas) || {} };
+  }
+
+  /* ---------- área trabalhada: area_trabalhada_historico.csv (separador ; e decimal com vírgula) ----------
+     Aceita data 2026-12-21 ou 21/12/2026 (o Excel troca ao salvar) e linha repetida (vale a coletada por último). */
+  function lerArea(txt) {
+    const n = semAc, L = String(txt || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim()).map(l => l.split(';').map(c => c.replace(/^\s*"?|"?\s*$/g, '')));
+    const h = (L.shift() || []).map(n), col = rx => h.findIndex(x => rx.test(x));
+    const C = { d: col(/^DATA$/), f: col(/^FROTA/), o: col(/^OPERACAO/), ha: col(/^AREA TRABALHADA/), to: col(/^AREA OPERACIONAL/), so: col(/^SOBREPOSICAO.*HA/), sp: col(/^SOBREPOSICAO.*%/), st: col(/^STATUS/), co: col(/^COLETADO/) };
+    if (['d', 'f', 'o', 'ha', 'so', 'sp'].some(k => C[k] < 0)) throw new Error('colunas diferentes do esperado');
+    const dt = s => { let m = /^(\d{4})-(\d\d)-(\d\d)(.*)$/.exec(s); if (m) return [m[1] + '-' + m[2] + '-' + m[3], m[4]]; m = /^(\d\d?)\/(\d\d?)\/(\d{4})(.*)$/.exec(s); return m ? [`${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`, m[4]] : null; };
+    const num = s => { const v = parseFloat(/,/.test(s) ? String(s).replace(/\./g, '').replace(',', '.') : s); return isFinite(v) ? v : 0; };
+    const out = {}, visto = {};
+    L.forEach(r => {
+      const d = dt(r[C.d] || ''), eq = r[C.f], ha = num(r[C.ha]); if (!d || !/^\d+$/.test(eq || '') || FORA.has(eq) || !(ha > 0)) return;
+      const op = r[C.o].replace(/^\d+\s*-\s*/, '').trim(), k = [d[0], eq, r[C.o]].join('|'), co = (dt(r[C.co] || '') || []).join('');
+      if (visto[k] && visto[k].co > co) return;
+      const it = { op, ha, to: C.to < 0 ? 0 : num(r[C.to]), so: num(r[C.so]), sp: num(r[C.sp]) }; if (/parcial/i.test(r[C.st] || '')) it.parcial = true;
+      const l = ((out[d[0]] = out[d[0]] || {})[eq] = out[d[0]][eq] || []);
+      if (visto[k]) l[visto[k].i] = it; else l.push(it);
+      visto[k] = { co, i: visto[k] ? visto[k].i : l.length - 1 };
+    });
+    return out;
+  }
+  /** Junta a área ao histórico: o dia que está na planilha substitui o publicado; os outros ficam. Devolve os dias alterados. */
+  function juntarArea(h, areas) {
+    const ant = h.areas || {}, mud = Object.keys(areas).filter(d => JSON.stringify(ant[d]) !== JSON.stringify(areas[d])).sort();
+    if (mud.length) { h.areas = { ...ant, ...areas }; const ks = Object.keys(h.areas).sort(); while (ks.length > MAX_DIAS) delete h.areas[ks.shift()]; h.geradoEm = new Date().toISOString(); }
+    return mud;
   }
   /* O histórico é compactado (gzip) antes de criptografar: um dia ocupa ~5 KB em vez de ~27 KB. */
   const passa = async (bytes, f) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(f)).arrayBuffer());
@@ -285,5 +330,5 @@ window.Analise = (function () {
     const { z, ...resto } = d, b = await passa(Uint8Array.from(atob(z), c => c.charCodeAt(0)), new DecompressionStream('gzip'));
     return { ...resto, dias: JSON.parse(new TextDecoder().decode(b)) };
   }
-  return { iniciar, definir, aoEntrar, mesclar, jaTem, empacotar, desempacotar, VERSAO, ARQ, get dados() { return D; } };
+  return { iniciar, definir, aoEntrar, mesclar, jaTem, lerArea, juntarArea, empacotar, desempacotar, VERSAO, ARQ, get dados() { return D; } };
 })();

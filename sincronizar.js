@@ -33,6 +33,7 @@ window.Sincronizar = (function () {
     { tipo: 'ftur', rx: /fechamento.*turno.*\.xls[xm]?$/i, nome: 'Fechamento Turno (variáveis online e ofensores)' },
     { tipo: 'fert', rx: /(acompanhamento|fertirriga).*\.xls[xm]$/i, nome: 'Fertirrigação' },
     { tipo: 'anal', rx: /^an[aá]lise[_ -]?equipamentos?.*\.json$/i, nome: 'Análise por equipamento (IA)' },
+    { tipo: 'area', rx: /^[aá]rea[_ -]?trabalhada[_ -]?hist[oó]rico.*\.csv$/i, nome: 'Área trabalhada (pulverizadores)' },
     { tipo: 'pulv', rx: /pulveriza.*\.xls[xm]$/i, nome: 'Pulverização' },
     { tipo: 'avi', rx: /(ciclo.*opera|travicar).*\.xls[xm]?$/i, nome: 'Aviação (TRAVICAR)' },
     { tipo: 'pista', rx: /sequ[eê_]n?cia.*(a.?rea|pista).*\.xls[xm]?$/i, nome: 'Sequência aérea por pista' },
@@ -74,7 +75,7 @@ window.Sincronizar = (function () {
   const temPerm = async h => { try { return (await comTempo(h.queryPermission({ mode: 'read' }), 3000)) === 'granted'; } catch (e) { return false; } };
   const pedirPerm = async h => { try { return (await comTempo(h.requestPermission({ mode: 'read' }), 60000)) === 'granted'; } catch (e) { return false; } };
   /** escolher planilhas soltas (sem pasta): funciona em qualquer navegador */
-  const escolherArquivos = () => new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.xlsm,.xlsx,.xls,.xlsb'; i.onchange = () => ok([...i.files]); i.addEventListener('cancel', () => ok([])); i.click(); });
+  const escolherArquivos = () => new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.xlsm,.xlsx,.xls,.xlsb,.csv,.json'; i.onchange = () => ok([...i.files]); i.addEventListener('cancel', () => ok([])); i.click(); });
   async function adicionarPasta() {
     const h = await window.showDirectoryPicker({ id: 'painel-producao', mode: 'read' });
     const l = await lerPastas();
@@ -126,7 +127,8 @@ window.Sincronizar = (function () {
     for (const t of TIPOS) {
       const l = (C[t.tipo] || []).sort((a, b) => b.f.lastModified - a.f.lastModified);
       if (!l.length) continue;
-      if (t.tipo === 'anal') { achados.anal = l[0]; achados.analTodos = l; continue; } // JSON da IA: todos os dias que estiverem na pasta
+      if (t.tipo === 'anal') { achados.anal = l[0]; achados.analTodos = l; continue; }
+      if (t.tipo === 'area') { achados.area = l[0]; continue; } // CSV: a cópia salva por último // JSON da IA: todos os dias que estiverem na pasta
       if (l.length === 1 && ABAS[t.tipo] === ABAS.abast) { achados[t.tipo] = l[0]; continue; }
       for (const c of l) {
         try { if (await confere(t, c)) { achados[t.tipo] = c; break; } log(`<b>${esc(c.onde || c.f.name)}</b> (${esc(c.pasta)}): não é a planilha de ${esc(t.nome)} (abas diferentes) — ignorei.`); }
@@ -134,7 +136,7 @@ window.Sincronizar = (function () {
       }
     }
     // tipos que não apareceram pelo nome: procura entre as outras planilhas das pastas pelo conteúdo (abas/cabeçalho)
-    const faltam = TIPOS.filter(t => !achados[t.tipo] && ABAS[t.tipo] !== ABAS.abast && t.tipo !== 'prep' && t.tipo !== 'anal'); // Form1 é genérico demais para reconhecer só pelo conteúdo
+    const faltam = TIPOS.filter(t => !achados[t.tipo] && ABAS[t.tipo] !== ABAS.abast && t.tipo !== 'prep' && t.tipo !== 'anal' && t.tipo !== 'area'); // Form1 é genérico demais para reconhecer só pelo conteúdo
     const outros = (achados.outros || []).slice(0, 40);
     if (faltam.length && outros.length) {
       for (const o of outros) {
@@ -402,9 +404,9 @@ window.Sincronizar = (function () {
         }
       });
       // análise por equipamento (D-1), escrita pela IA → página Análise
-      if (achados.analTodos && window.Analise) await etapa('Análise por equipamento', async () => {
-        const AN = Analise.ARQ, L = achados.analTodos.slice().sort((a, b) => a.f.name.localeCompare(b.f.name));
-        const sig = L.map(x => x.f.name + '|' + x.f.lastModified).join(';') + '|' + Analise.VERSAO;
+      if ((achados.analTodos || achados.area) && window.Analise) await etapa('Análise por equipamento', async () => {
+        const AN = Analise.ARQ, L = (achados.analTodos || []).slice().sort((a, b) => a.f.name.localeCompare(b.f.name)), AR = achados.area;
+        const sig = L.concat(AR || []).map(x => x.f.name + '|' + x.f.lastModified).join(';') + '|' + Analise.VERSAO;
         let anterior = null;
         if (c && c.token) { try { const b = await lerRepoBruto(c, AN); anterior = b ? await Analise.desempacotar((await Acesso.readJson(b)).data) : null; } catch (e) { throw new Error('não consegui ler o histórico já publicado (' + e.message + ') — nada foi gravado, para não perder os dias anteriores'); } }
         if (!anterior) anterior = (Analise.dados && Object.keys(Analise.dados.dias || {}).length ? Analise.dados : null) || await (async () => { const b = await lerSite(AN); return b ? await Analise.desempacotar((await Acesso.readJson(b)).data) : null; })();
@@ -419,10 +421,18 @@ window.Sincronizar = (function () {
             final = Analise.mesclar(final, a); if (!novos.includes(a.data)) novos.push(a.data);
           } catch (e) { log(`<b>${esc(x.onde || x.f.name)}</b>: arquivo de análise inválido (${esc(e.message)}) — ignorei.`, 'bad'); }
         }
+        let areas = [];
+        if (AR) {
+          try {
+            const b = await AR.f.arrayBuffer(); let t = new TextDecoder('utf-8').decode(b); if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(b); // salvo pelo Excel
+            areas = Analise.juntarArea(final, Analise.lerArea(t));
+          } catch (e) { log(`<b>${esc(AR.onde || AR.f.name)}</b>: não consegui ler a área trabalhada (${esc(e.message)}) — mantive a que já estava publicada.`, 'bad'); }
+        }
         final.fonteSig = sig;
-        if (!novos.length) { log('Análise por equipamento: os arquivos da pasta já estão publicados.'); if (anterior) anterior.fonteSig = sig; mostrar(); return; }
+        if (!novos.length && !areas.length) { log('Análise por equipamento: os arquivos da pasta já estão publicados.'); if (anterior) anterior.fonteSig = sig; mostrar(); return; }
         arquivos.push({ path: AN, content: JSON.stringify(await Acesso.encryptJson(await Analise.empacotar(final))), anal: final });
-        log(`Análise por equipamento: ${novos.map(d => d.split('-').reverse().join('/')).join(', ')} · ${Object.keys(final.dias).length} dia(s) no histórico.`, 'ok');
+        if (areas.length) log(`Área trabalhada dos pulverizadores: ${areas.length} dia(s) atualizado(s), até ${areas[areas.length - 1].split('-').reverse().join('/')}.`, 'ok');
+        if (novos.length) log(`Análise por equipamento: ${novos.map(d => d.split('-').reverse().join('/')).join(', ')} · ${Object.keys(final.dias).length} dia(s) no histórico.`, 'ok');
       });
       // preparo de solo (Informativo Operacional Agrícola · Forms)
       if (achados.prep && window.PrepPlanilha) await etapa('Preparo de Solo', async () => {
