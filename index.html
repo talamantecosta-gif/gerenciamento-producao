@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="aviacao.css?v=20261217a">
   <link rel="stylesheet" href="preparo.css?v=20261202a">
   <link rel="stylesheet" href="analise.css?v=20261223a">
+  <link rel="stylesheet" href="os-realizado.css?v=20261229a">
 </head>
 <body class="auth-locked lay">
 
@@ -30,6 +31,7 @@
     <a href="#pulv" data-p="pulv" aria-label="Pulverização"><i class="fa-solid fa-spray-can-sparkles"></i><span class="tip">Pulverização</span></a>
     <a href="#avi" data-p="avi" aria-label="Aviação"><i class="fa-solid fa-plane"></i><span class="tip">Aviação · aplicação aérea</span></a>
     <a href="#prep" data-p="prep" aria-label="PPT"><i class="fa-solid fa-tractor"></i><span class="tip">PPT</span></a>
+    <a href="#osr" data-p="osr" aria-label="Planejado × Realizado por OS"><i class="fa-solid fa-map-location-dot"></i><span class="tip">Planejado × Realizado por OS</span></a>
     <a href="#ana" data-p="ana" aria-label="Análise por equipamento"><i class="fa-solid fa-magnifying-glass-chart"></i><span class="tip">Análise por equipamento (IA)</span></a>
     <!-- próximas páginas: adubação, herbicida… -->
     <span class="rail__sp"></span>
@@ -313,6 +315,19 @@
           <article class="card" style="margin-top:14px"><div class="pz-tab" id="ppTab"></div></article>
         </section>
       </div>
+      <!-- =============================== PLANEJADO × REALIZADO POR OS =============================== -->
+      <div class="page" data-p="osr" data-titulo="Planejado × Realizado">
+        <div class="ph">
+          <div><small><span class="dot"></span><span id="orData">Ordens de serviço</span></small><h1>Planejado × Realizado por OS</h1></div>
+        </div>
+        <section class="section section--first" id="orTopo">
+          <p class="or-aviso" id="orAviso" hidden></p>
+          <div class="or-k" id="orK"></div>
+          <div class="or-fb"><div class="pv-seg" id="orVer" role="tablist" aria-label="Situação da OS"></div><select id="orOp" aria-label="Operação"></select><input type="search" id="orQ" placeholder="Buscar OS ou fazenda" aria-label="Buscar OS ou fazenda"><span class="pz-sub" id="orN"></span></div>
+          <article class="card"><div class="pz-tab or-tab" id="orTab"></div></article>
+          <p class="or-regra" id="orRegra"></p>
+        </section>
+      </div>
       <!-- =============================== ANÁLISE POR EQUIPAMENTO =============================== -->
       <div class="page" data-p="ana" data-titulo="Análise por equipamento">
         <div class="ph">
@@ -348,7 +363,7 @@
   <script src="abastecimentos-planilha.js?v=20261202a"></script>
   <script src="pulverizacao-planilha.js?v=20261218b"></script>
   <script src="herbicida-planilha.js?v=20261202a"></script>
-  <script src="fertirrigacao.js?v=20261222a"></script>
+  <script src="fertirrigacao.js?v=20261229a"></script>
   <script src="pulverizacao.js?v=20261202a"></script>
   <script src="aviacao-planilha.js?v=20261202a"></script>
   <script src="pistaaerea-planilha.js?v=20261218a"></script>
@@ -358,6 +373,7 @@
   <script src="preparo-planilha.js?v=20261202a"></script>
   <script src="preparo.js?v=20261202a"></script>
   <script src="analise.js?v=20261223a"></script>
-  <script src="sincronizar.js?v=20261223a"></script>
+  <script src="os-realizado.js?v=20261229a"></script>
+  <script src="sincronizar.js?v=20261229a"></script>
 </body>
 </html>

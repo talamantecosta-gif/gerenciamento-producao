@@ -34,6 +34,7 @@ window.Sincronizar = (function () {
     { tipo: 'fert', rx: /(acompanhamento|fertirriga).*\.xls[xm]$/i, nome: 'Fertirrigação' },
     { tipo: 'anal', rx: /^an[aá]lise[_ -]?equipamentos?.*\.json$/i, nome: 'Análise por equipamento (IA)' },
     { tipo: 'area', rx: /^[aá]rea[_ -]?trabalhada[_ -]?hist[oó]rico.*\.csv$/i, nome: 'Área trabalhada (pulverizadores)' },
+    { tipo: 'osr', rx: /^os[_ -]?planejado[_ -]?realizado.*\.json$/i, nome: 'Planejado × Realizado por OS' },
     { tipo: 'pulv', rx: /pulveriza.*\.xls[xm]$/i, nome: 'Pulverização' },
     { tipo: 'avi', rx: /(ciclo.*opera|travicar).*\.xls[xm]?$/i, nome: 'Aviação (TRAVICAR)' },
     { tipo: 'pista', rx: /sequ[eê_]n?cia.*(a.?rea|pista).*\.xls[xm]?$/i, nome: 'Sequência aérea por pista' },
@@ -128,6 +129,7 @@ window.Sincronizar = (function () {
       const l = (C[t.tipo] || []).sort((a, b) => b.f.lastModified - a.f.lastModified);
       if (!l.length) continue;
       if (t.tipo === 'anal') { achados.anal = l[0]; achados.analTodos = l; continue; }
+      if (t.tipo === 'osr') { achados.osr = l[0]; continue; } // JSON do script: a cópia salva por último
       if (t.tipo === 'area') { achados.area = l[0]; continue; } // CSV: a cópia salva por último // JSON da IA: todos os dias que estiverem na pasta
       if (l.length === 1 && ABAS[t.tipo] === ABAS.abast) { achados[t.tipo] = l[0]; continue; }
       for (const c of l) {
@@ -136,7 +138,7 @@ window.Sincronizar = (function () {
       }
     }
     // tipos que não apareceram pelo nome: procura entre as outras planilhas das pastas pelo conteúdo (abas/cabeçalho)
-    const faltam = TIPOS.filter(t => !achados[t.tipo] && ABAS[t.tipo] !== ABAS.abast && t.tipo !== 'prep' && t.tipo !== 'anal' && t.tipo !== 'area'); // Form1 é genérico demais para reconhecer só pelo conteúdo
+    const faltam = TIPOS.filter(t => !achados[t.tipo] && ABAS[t.tipo] !== ABAS.abast && t.tipo !== 'prep' && t.tipo !== 'anal' && t.tipo !== 'area' && t.tipo !== 'osr'); // Form1 é genérico demais para reconhecer só pelo conteúdo
     const outros = (achados.outros || []).slice(0, 40);
     if (faltam.length && outros.length) {
       for (const o of outros) {
@@ -434,6 +436,17 @@ window.Sincronizar = (function () {
         if (areas.length) log(`Área trabalhada dos pulverizadores: ${areas.length} dia(s) atualizado(s), até ${areas[areas.length - 1].split('-').reverse().join('/')}.`, 'ok');
         if (novos.length) log(`Análise por equipamento: ${novos.map(d => d.split('-').reverse().join('/')).join(', ')} · ${Object.keys(final.dias).length} dia(s) no histórico.`, 'ok');
       });
+      // planejado × realizado por OS (base gerada pelo script do Tampermonkey) → página Planejado × Realizado
+      if (achados.osr && window.OSRealizado) await etapa('Planejado × Realizado por OS', async () => {
+        const AZ = OSRealizado.ARQ, f = achados.osr.f, novo = OSRealizado.conferir(JSON.parse(await f.text()));
+        let anterior = null;
+        if (c && c.token) { const b = await lerRepoBruto(c, AZ); anterior = b ? (await Acesso.readJson(b)).data : null; }
+        else { const b = await lerSite(AZ); anterior = b ? (await Acesso.readJson(b)).data : null; }
+        if (anterior && anterior.atualizado >= novo.atualizado) { log(`Planejado × Realizado por OS: já publicada a leitura de ${anterior.atualizado}.`); OSRealizado.definir(await OSRealizado.desempacotar(anterior)); return; }
+        novo.geradoEm = new Date().toISOString();
+        arquivos.push({ path: AZ, content: JSON.stringify(await Acesso.encryptJson(await OSRealizado.empacotar(novo))), osr: novo });
+        log(`Planejado × Realizado por OS: ${novo.os.length} OS · ${novo.os.filter(o => o.st === 'finalizada').length} finalizada(s) · leitura de ${esc(novo.atualizado)}.`, 'ok');
+      });
       // preparo de solo (Informativo Operacional Agrícola · Forms)
       if (achados.prep && window.PrepPlanilha) await etapa('Preparo de Solo', async () => {
         const AR = 'preparo.json', f = achados.prep.f, sig = `${f.name}|${f.lastModified}|${PrepPlanilha.VERSAO}|${window.Preparo ? Preparo.VERSAO : 0}`;
@@ -529,6 +542,7 @@ window.Sincronizar = (function () {
       const pi = arquivos.find(a => a.pista); if (pi && window.AviOS) AviOS.definirPistas(pi.pista);
       const oa = arquivos.find(a => a.osa); if (oa && window.AviOS) AviOS.definir(oa.osa); else if (av && window.AviOS) AviOS.aoEntrar();
       const ab = arquivos.find(a => a.abast); if (ab) Fertirrigacao.definirAbast(ab.abast);
+      const oz = arquivos.find(a => a.osr); if (oz && window.OSRealizado) OSRealizado.definir(oz.osr);
       const an = arquivos.find(a => a.anal); if (an && window.Analise) Analise.definir(an.anal);
       const pp = arquivos.find(a => a.prep); if (pp && window.Preparo) Preparo.definir(pp.prep); if (pp && window.AviOS) AviOS.aoEntrar(); // produção aérea do Informativo entra nas OS por pista
       const hb = arquivos.find(a => a.herb); if (hb && window.Pulverizacao) Pulverizacao.definirHerb(hb.herb);

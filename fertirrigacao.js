@@ -638,6 +638,7 @@ window.Fertirrigacao = (function () {
     if (window.AviOS) AviOS.iniciar(window.__OSA_DADOS__, window.__PISTA_DADOS__);
     if (window.Preparo) Preparo.iniciar(window.__PREP_DADOS__);
     if (window.Analise) Analise.iniciar(window.__ANA_DADOS__);
+    if (window.OSRealizado) OSRealizado.iniciar(window.__OSR_DADOS__);
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
