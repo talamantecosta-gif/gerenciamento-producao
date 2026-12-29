@@ -167,9 +167,6 @@ window.Pulverizacao = (function () {
     const frotas = [...new Set(D.producao.map(p => p.eq))].sort().filter(inE), tus = TURNOS.filter(t => D.producao.some(p => p.t === t) && inT(t));
     grupos($('#pzChTurno'), frotas.map(e => ({ label: e, v: tus.map(t => sum(P.filter(p => p.eq === e && p.t === t).map(p => p.ha))) })),
       tus.map((t, i) => ({ nome: 'Turno ' + t, curto: t, cor: ['#3C7A35', '#5E9A57', '#1F4D2B', '#A9C99A'][i] })), { un: 'ha', h: 240 });
-    const op = {}; P.forEach(p => { const k = p.opNome || ('Operação ' + p.op); op[k] = (op[k] || 0) + p.ha; });
-    const ops = Object.entries(op).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), mo = Math.max(1, ...ops.map(x => x[1]));
-    $('#pzRkOp').innerHTML = ops.length ? ops.map(([n, v], i) => `<div class="r"><span>${esc(n)}</span><div class="trk"><i style="--w:${v / mo * 100}%;--i:${i}"></i></div><span class="v">${nf(v, 0)} ha</span></div>`).join('') : '<div class="ft-vazio">Sem produção no período.</div>';
   }
 
   /* =================== QUALIDADE DA APLICAÇÃO =================== */
