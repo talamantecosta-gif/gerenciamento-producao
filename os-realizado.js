@@ -15,21 +15,20 @@ window.OSRealizado = (function () {
   const dif = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
   const lista = () => (D && D.os) || [];
   const faz = o => { const m = new Map(); o.tal.forEach(t => m.set(t.f, t.fn)); return [...m]; };
-  const nomeFaz = s => String(s).replace(/^FAZENDA\s+/i, '').toLowerCase().replace(/(^|[\s.'-])([a-zà-ú])/g, (x, a, b) => a + b.toUpperCase()).replace(/\b(D[aeo]s?|E)\b/g, x => x.toLowerCase());
+  const nomeFaz = s => String(s).replace(/^FAZENDA\s+/i, '').toLowerCase().replace(/(^|[\s.'-])([a-zà-ú])/g, (x, a, b) => a + b.toUpperCase()).replace(/\b(D[aeo]s?|E)\b/g, (x, _, i) => i ? x.toLowerCase() : x);
   const opNome = s => String(s).replace(/^\(T\)\s*/i, '');
-  const corPc = p => p >= D.meta.talhao ? 'ok' : p > 0 ? 'warn' : 'nd';
+  const corPc = p => p >= D.meta.total ? 'ok' : p > 0 ? 'warn' : 'nd';
   const tag = o => { const [c, n] = ST[o.st] || ['', o.st]; return `<span class="ft-tag ${c}">${n}</span>` + (o.st === 'finalizada' ? `<small class="or-sub">${o.val ? 'validada' : 'em validação'}</small>` : o.reab ? '<small class="or-sub">voltou a abrir</small>' : ''); };
 
   function pKpis() {
     const { kpi, sum, nf } = U, T = lista(), M = T.filter(o => o.st !== 'sem_sgpa'), n = s => T.filter(o => o.st === s);
-    const pl = sum(M.map(o => o.produtiva)), re = sum(M.map(o => o.real)), fin = n('finalizada'), atr = T.filter(o => o.atraso > 0), sem = n('sem_sgpa');
+    const pl = sum(M.map(o => o.produtiva)), re = sum(M.map(o => o.real)), fin = n('finalizada'), sem = n('sem_sgpa');
     const el = $('#orK');
     el.innerHTML = [
       kpi({ t: 'Planejado', ic: 'fa-clipboard-list', v: pl, dec: 1, un: 'ha', sub: `${M.length} OS com registro no SGPA` }),
       kpi({ t: 'Realizado', ic: 'fa-draw-polygon', v: re, dec: 1, un: 'ha', bar: pl ? re / pl : null, sub: pl ? `${nf(100 * re / pl, 1)}% da área produtiva` : '' }),
       kpi({ t: 'Finalizadas', ic: 'fa-circle-check', v: fin.length, un: `de ${T.length}`, st: fin.length ? 'ok' : '', sub: `${fin.filter(o => o.val).length} validadas` }),
       kpi({ t: 'Em andamento', ic: 'fa-tractor', v: n('andamento').length, sub: `faltam ${nf(sum(n('andamento').map(o => Math.max(0, o.produtiva - o.real))), 1)} ha` }),
-      kpi({ t: 'Fora do prazo', ic: 'fa-calendar-xmark', v: atr.length, st: atr.length ? 'bad' : 'ok', sub: atr.length ? `maior atraso: ${Math.max(...atr.map(o => o.atraso))} dias` : 'nenhuma OS vencida' }),
       kpi({ t: 'Sem registro no SGPA', ic: 'fa-satellite-dish', v: sem.length, sub: `${nf(sum(sem.map(o => o.produtiva)), 1)} ha · terceiros` }),
     ].join('');
     U.cascata(el); U.animar(el);
@@ -89,9 +88,9 @@ window.OSRealizado = (function () {
 
   function tudo() {
     if (!D || !U) return;
-    D.meta = D.meta || { total: 97, talhao: 90, validacao: 3 };
+    D.meta = D.meta || { total: 95.5, talhao: 0, validacao: 3 };
     $('#orData').textContent = D.atualizado ? `Leitura do SGPA em ${U.dBRa(D.atualizado.slice(0, 10))} às ${D.atualizado.slice(11)}` : 'Ordens de serviço';
-    $('#orRegra').textContent = `Finalizada: ${D.meta.total}% ou mais da área produtiva, sem talhão abaixo de ${D.meta.talhao}%. Carreador não entra.`;
+    $('#orRegra').textContent = `Finalizada: ${String(D.meta.total).replace('.', ',')}% ou mais da área produtiva${D.meta.talhao ? `, sem talhão abaixo de ${D.meta.talhao}%` : ''}. Carreador não entra.`;
     const av = $('#orAviso'); av.hidden = !(D.avisos || []).length; av.textContent = (D.avisos || []).length ? 'PDF não lido: ' + D.avisos.join(' | ') : '';
     pKpis(); pFiltros(); pTab();
   }

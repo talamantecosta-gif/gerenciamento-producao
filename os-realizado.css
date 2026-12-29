@@ -1,11 +1,13 @@
 /* ===== Página Planejado × Realizado por OS (prefixo or-) ===== */
-.or-k { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.or-k { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .or-fb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
 .or-fb select, .or-fb input { height: 40px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; background: #FAFBF9; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); padding: 0 12px; min-width: 0; }
 .or-fb input { flex: 1 1 200px; font-weight: 500; }
 .or-fb select:focus-visible, .or-fb input:focus-visible, .or-tr:focus-visible { outline: 2px solid var(--folha); outline-offset: -2px; }
 .or-fb .pz-sub { margin-left: auto; }
 .or-regra { margin: 10px 2px 0; font-size: 12.5px; color: var(--muted); }
+.or-gps { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 12.5px; color: var(--ink); }
+.or-gps i { color: var(--palha); }
 .or-aviso { margin: 0 0 12px; padding: 9px 12px; border-radius: 10px; background: var(--warn-bg); color: #8A6400; font-size: 12.5px; }
 .or-tab.pz-tab { max-height: none; }
 .or-tr { cursor: pointer; } .or-tr.is-on { background: var(--green-50); }
