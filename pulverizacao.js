@@ -56,17 +56,26 @@ window.Pulverizacao = (function () {
   }
   // meta da frente: 150 ha/dia no total; filtrando um pulverizador, a meta é dividida entre os que apontaram no dia
   const metaDia = (d, eqs) => { const todos = new Set(D.producao.filter(p => p.d === d).map(p => p.eq)); if (!todos.size) return 0; if (!eqs) return D.parametros.metaHaDia; const n = [...todos].filter(e => eqs.includes(e)).length; return n ? D.parametros.metaHaDia * n / todos.size : 0; };
+  /** Produção do dia anterior pela área trabalhada do Mapa Analítico (area_trabalhada_historico.csv, publicada junto da Análise):
+      soma de todos os pulverizadores e operações. O dia de hoje ainda está em andamento e não entra; sem o dia de ontem, vale o último com área. */
+  function areaMapa() {
+    const A = window.Analise && Analise.dados && Analise.dados.areas; if (!A) return null;
+    const h = new Date(), hoje = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+    const d = Object.keys(A).filter(x => x < hoje).sort().pop(); if (!d) return null;
+    const L = Object.values(A[d]).flat();
+    return { d, ha: L.reduce((t, o) => t + (o.ha || 0), 0), parcial: L.some(o => o.parcial) };
+  }
   function pResumo() {
     const { nf, pc, dBR, dBRa, sum, kpi, cascata, animar, addD } = U;
     const dias = [...new Set(D.producao.map(p => p.d))].sort(), hoje = D.status.data || dias[dias.length - 1];
-    const d1 = dias.filter(d => d < hoje).pop() || dias[dias.length - 1];
-    const r1 = sum(D.producao.filter(p => p.d === d1).map(p => p.ha)), m1 = metaDia(d1), q1 = m1 ? r1 / m1 : null;
-    const mes = (d1 || '').slice(0, 7), pm = D.producao.filter(p => p.d.startsWith(mes)), rm = sum(pm.map(p => p.ha)), dm = new Set(pm.map(p => p.d)).size;
+    const mapa = areaMapa(), d1 = mapa ? mapa.d : dias.filter(d => d < hoje).pop() || dias[dias.length - 1];
+    const r1 = mapa ? mapa.ha : sum(D.producao.filter(p => p.d === d1).map(p => p.ha)), m1 = mapa ? D.parametros.metaHaDia : metaDia(d1), q1 = m1 ? r1 / m1 : null;
+    const mes = (dias[dias.length - 1] || '').slice(0, 7), pm = D.producao.filter(p => p.d.startsWith(mes)), rm = sum(pm.map(p => p.ha)), dm = new Set(pm.map(p => p.d)).size;
     const fimQ = D.qualidade.map(q => q.d).sort().pop(), q30 = D.qualidade.filter(q => q.d > addD(fimQ, -30) && q.cond), ci = q30.filter(q => q.cond === 'CI').length, sd = q30.filter(q => q.cond === 'SD').length;
     const st = p => p == null ? '' : p >= 1 ? 'ok' : p >= .9 ? 'warn' : 'bad';
     const el = $('#pzKpis');
     el.innerHTML = [
-      kpi({ t: `Produção · ${dBR(d1)}`, ic: 'fa-spray-can-sparkles', v: r1, dec: 1, un: 'ha', sub: `meta ${nf(m1)} ha/dia da frente` }),
+      kpi({ t: `Produção · ${dBR(d1)}`, ic: 'fa-spray-can-sparkles', v: r1, dec: 1, un: 'ha', sub: `meta ${nf(m1)} ha/dia da frente${mapa && mapa.parcial ? ' · parcial' : ''}`, attrs: `title="${mapa ? 'Área trabalhada no Mapa Analítico: soma de todos os pulverizadores' : 'Planilha Pulverizadores'}"` }),
       kpi({ t: `Atingimento · ${dBR(d1)}`, ic: 'fa-bullseye', v: q1 == null ? null : q1 * 100, dec: 1, un: '%', sub: q1 == null ? '' : `diferença de <b>${U.nfs(r1 - m1, 1)} ha</b>`, st: st(q1), bar: q1, mk: q1 ? Math.min(1, 1 / Math.max(1, q1)) : null }),
       kpi({ t: 'Produção no mês', ic: 'fa-calendar-check', v: rm, dec: 1, un: 'ha', sub: dm ? `${dm} dia(s) · média ${nf(rm / dm, 1)} ha/dia` : '' }),
       kpi({ t: 'Condição ideal · 30 dias', ic: 'fa-cloud-sun', v: q30.length ? ci / q30.length * 100 : null, dec: 0, un: '%', sub: q30.length ? `${pc(sd / q30.length)} das aplicações muito desfavoráveis` : '', st: q30.length ? (ci / q30.length >= .8 ? 'ok' : ci / q30.length >= .6 ? 'warn' : 'bad') : '', bar: q30.length ? ci / q30.length : null, attrs: 'data-ir="pzQualidade" style="cursor:pointer"' }),
@@ -436,5 +445,7 @@ window.Pulverizacao = (function () {
   /** chamado quando a página aparece: redesenha os gráficos na largura certa e refaz as animações */
   function aoEntrar() { if (!D || !montado) return; pResumo(); pFrota(); pCaminhoes(); pProd(); pQual(); pHerb(); requestAnimationFrame(() => { S.fbP.sync(true); S.fbQ.sync(true); if (H && H.os) U.mover($('#osVer'), $(`#osVer button[data-v="${S.osVer}"]`), true); }); }
   function definir(dados) { D = dados; S = null; montar(); }
-  return { iniciar, definir, definirHerb, aoEntrar, VERSAO, ARQ, ARQ_HERB, get dados() { return D; }, get herb() { return H; } };
+  /** a área do Mapa Analítico chega depois (analise.json) ou muda no Sincronizar: refaz só os cartões do topo */
+  function resumo() { if (D && montado) pResumo(); }
+  return { iniciar, definir, definirHerb, aoEntrar, resumo, VERSAO, ARQ, ARQ_HERB, get dados() { return D; }, get herb() { return H; } };
 })();

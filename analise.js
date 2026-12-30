@@ -258,7 +258,7 @@ window.Analise = (function () {
   }
   function tudo() { if (!D || !U) return; if (!S.dia) S.dia = diasAna().pop() || dias().pop() || null; pTopo(); corpo(); chip(); }
 
-  function montar() { U = Fertirrigacao.util; tudo(); montado = true; }
+  function montar() { U = Fertirrigacao.util; tudo(); montado = true; if (window.Pulverizacao && Pulverizacao.resumo) Pulverizacao.resumo(); }
   if (window.Layout) {
     const ant = Layout.aoEntrar;
     Layout.aoEntrar = pg => { if (typeof ant === 'function') ant(pg); naPag = pg.dataset.p === 'ana'; if (naPag) aoEntrar(); else chip(); };
