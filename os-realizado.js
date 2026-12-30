@@ -13,12 +13,18 @@ window.OSRealizado = (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const ST = { finalizada: ['ok', 'Finalizada'], andamento: ['warn', 'Em andamento'], nao_iniciada: ['', 'Não iniciada'], sem_sgpa: ['', 'Sem registro no SGPA'] };
   const dif = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
-  const lista = () => (D && D.os) || [];
+  /* OS encerradas manualmente pelo COA, com o motivo. A base é refeita a cada leitura do SGPA, por isso a decisão fica aqui.
+     Aparecem como Finalizada e 100%; os hectares realizados continuam sendo os medidos. */
+  const ENCERRADAS = {
+    '54021': { em: '2026-12-30', motivo: 'parte da área não foi aplicada porque a cana não foi colhida' },
+  };
+  const encerra = o => { const m = ENCERRADAS[o.os]; return m && o.st !== 'finalizada' ? { ...o, st: 'finalizada', pct: 100, pctR: o.pct, fin: m.em, atraso: 0, reab: false, manual: m } : o; };
+  const lista = () => ((D && D.os) || []).map(encerra);
   const faz = o => { const m = new Map(); o.tal.forEach(t => m.set(t.f, t.fn)); return [...m]; };
   const nomeFaz = s => String(s).replace(/^FAZENDA\s+/i, '').toLowerCase().replace(/(^|[\s.'-])([a-zà-ú])/g, (x, a, b) => a + b.toUpperCase()).replace(/\b(D[aeo]s?|E)\b/g, (x, _, i) => i ? x.toLowerCase() : x);
   const opNome = s => String(s).replace(/^\(T\)\s*/i, '');
   const corPc = p => p >= D.meta.total ? 'ok' : p > 0 ? 'warn' : 'nd';
-  const tag = o => { const [c, n] = ST[o.st] || ['', o.st]; return `<span class="ft-tag ${c}">${n}</span>` + (o.st === 'finalizada' ? `<small class="or-sub">${o.val ? 'validada' : 'em validação'}</small>` : o.reab ? '<small class="or-sub">voltou a abrir</small>' : ''); };
+  const tag = o => { const [c, n] = ST[o.st] || ['', o.st]; return `<span class="ft-tag ${c}">${n}</span>` + (o.st === 'finalizada' ? `<small class="or-sub">${o.manual ? 'encerrada manualmente' : o.val ? 'validada' : 'em validação'}</small>` : o.reab ? '<small class="or-sub">voltou a abrir</small>' : ''); };
 
   function pKpis() {
     const { kpi, sum, nf } = U, T = lista(), M = T.filter(o => o.st !== 'sem_sgpa'), n = s => T.filter(o => o.st === s);
@@ -65,13 +71,14 @@ window.OSRealizado = (function () {
   function detalhe(o) {
     const { nf, esc, dBRa } = U, varias = faz(o).length > 1, h = o.hist || [], ga = h.length > 1 ? h[h.length - 1][1] - h[h.length - 2][1] : null;
     const info = [['Período planejado', `${dBRa(o.ini)} a ${dBRa(o.fim)}`], ['Prestador', o.prestador], ['Município', o.municipio], ['Acumulado no SGPA', `${dBRa(o.ini)} a ${dBRa(o.ate)}`], o.fin && ['Finalizada em', dBRa(o.fin)], ga > .05 && ['Avanço na última leitura', `+${nf(ga, 1)} ha`]].filter(x => x && x[1]);
-    const nota = o.st === 'sem_sgpa' ? 'O SGPA não tem registro desta operação nestes talhões. Normal em serviço de terceiro sem equipamento monitorado: confirme a execução com o prestador.'
+    const nota = o.manual ? `Encerrada manualmente em ${dBRa(o.manual.em)}: ${o.manual.motivo}. Aplicado: ${nf(o.real, 2)} de ${nf(o.produtiva, 2)} ha (${nf(o.pctR, 1)}%).`
+      : o.st === 'sem_sgpa' ? 'O SGPA não tem registro desta operação nestes talhões. Normal em serviço de terceiro sem equipamento monitorado: confirme a execução com o prestador.'
       : o.st === 'finalizada' && !o.val ? `Área atingida. A OS continua sendo recalculada e fica validada após ${D.meta.validacao} dias sem mudança.` : o.aviso || '';
     return `<div class="or-det"><div class="or-det__m">${mapa(o)}</div><div class="or-det__t">
       ${nota ? `<p class="or-nota">${esc(nota)}</p>` : ''}
       <table><thead><tr>${varias ? '<th>Fazenda</th>' : ''}<th>Talhão</th><th class="n">Planejado</th><th class="n">Realizado</th><th>%</th><th class="n">Sobrep.</th></tr></thead><tbody>
       ${o.tal.map(t => { const p = t.ha ? 100 * t.fe / t.ha : 0; return `<tr>${varias ? `<td>${esc(t.f)}</td>` : ''}<td><b>${esc(t.t)}</b>${t.sc ? ' <small class="or-sub">sem cadastro no SGPA</small>' : ''}</td><td class="n">${nf(t.ha, 2)}</td><td class="n">${nf(t.fe, 2)}</td><td><div class="or-b ${corPc(p)}"><i style="width:${Math.min(100, p)}%"></i></div><span class="or-pc">${nf(p, 1)}%</span></td><td class="n">${nf(t.so, 2)}</td></tr>`; }).join('')}
-      <tr class="tot">${varias ? '<td></td>' : ''}<td>Total</td><td class="n">${nf(o.produtiva, 2)}</td><td class="n">${nf(o.real, 2)}</td><td><span class="or-pc">${nf(o.pct, 1)}%</span></td><td class="n">${nf(o.sobre, 2)}</td></tr></tbody></table>
+      <tr class="tot">${varias ? '<td></td>' : ''}<td>Total</td><td class="n">${nf(o.produtiva, 2)}</td><td class="n">${nf(o.real, 2)}</td><td><span class="or-pc">${nf(o.manual ? o.pctR : o.pct, 1)}%</span></td><td class="n">${nf(o.sobre, 2)}</td></tr></tbody></table>
       <dl>${info.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></div></div>`;
   }
 
